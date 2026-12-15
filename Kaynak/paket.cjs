@@ -10,7 +10,7 @@ for(const f of files.filter(x=>!x.endsWith('.exe'))){
  if(/(?:^|[^A-Za-z0-9+/])[a-zA-Z0-9+/]{43}=(?:[^a-zA-Z0-9+/]|$)|https:\/\/script\.google\.com\/macros\/s\/[\w-]{25,}\/exec|sk-proj-[\w-]{20,}/.test(src))throw Error('Dosyada olası gizli bilgi: '+f)
 }
 const ps=cmd=>cp.execFileSync('powershell.exe',['-NoProfile','-NonInteractive','-Command',cmd],{stdio:'inherit',windowsHide:true})
-const name='Puffy-Kurulum-2.3.1.exe'
+const name='Puffy-Kurulum-2.4.0.exe'
 const tmp='Puffy-'+process.pid+'.zip'
 try{
  ps("$ErrorActionPreference='Stop';Add-Type -AssemblyName System.IO.Compression.FileSystem;$zip=[IO.Compression.ZipFile]::Open((Join-Path (Get-Location) '"+tmp+"'),'Create');try{foreach($f in @("+files.map(x=>"'"+x+"'").join(',')+")){[IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip,(Resolve-Path $f).Path,$f)|Out-Null}}finally{$zip.Dispose()}")

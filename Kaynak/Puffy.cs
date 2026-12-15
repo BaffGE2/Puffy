@@ -10,7 +10,7 @@ using System.Collections.Generic;
 using System.Security.Cryptography;
 using System.Linq;
 
-[assembly:System.Reflection.AssemblyVersion("2.3.1.0")]
+[assembly:System.Reflection.AssemblyVersion("2.4.0.0")]
 partial class Opus : Form {
  static readonly string home=AppDomain.CurrentDomain.BaseDirectory;
  static string H(string f){return Path.Combine(home,f);}
@@ -20,7 +20,8 @@ partial class Opus : Form {
  string exe,folder;
  string P(string f){return Path.Combine(folder,f);}
  class Meta {public int imported{get;set;} public int warnings{get;set;}  public int review{get;set;} public string lang{get;set;} public int nativeCount{get;set;} public int sources{get;set;} public int unsupported{get;set;} public int lines{get;set;} public int total{get;set;} public int done{get;set;} }
- class State { public int translated{get;set;} public int review{get;set;}public string message{get;set;} public int done{get;set;} public int total{get;set;} public int eta{get;set;}}
+ class ResultRow {public string lang{get;set;}public int done{get;set;}public int total{get;set;}public int review{get;set;}public int translated{get;set;}}
+ class State {public string batch{get;set;}public string state{get;set;}public int position{get;set;}public int size{get;set;}public ResultRow[] results{get;set;} public int translated{get;set;} public int review{get;set;}public string message{get;set;} public int done{get;set;} public int total{get;set;} public int eta{get;set;}}
  Meta meta;
  JavaScriptSerializer js=new JavaScriptSerializer{MaxJsonLength=134217728};
  Timer timer=new Timer{Interval=600};
@@ -35,7 +36,7 @@ partial class Opus : Form {
  string target{get{return targets[Math.Max(0,targetBox.SelectedIndex)];}}
  ComboBox languages=new ComboBox();
  void language(){
- Text="Puffy 2.3.1   •   "+T("Oyun çevirisi");
+ Text="Puffy 2.4.0   •   "+T("Oyun çevirisi");
  foreach(Control c in Controls)if(c.Tag is string)c.Text=T((string)c.Tag);
  enabled();
  session.Text="";
@@ -45,7 +46,7 @@ partial class Opus : Form {
  async Task checkUpdate(){
  try{
  var name=await Task.Run(()=>{
- var pi=new ProcessStartInfo(H("Motor\\node.exe"),"\""+H("Kaynak/surum.cjs")+"\" 2.3.1"){UseShellExecute=false,CreateNoWindow=true,RedirectStandardOutput=true};
+ var pi=new ProcessStartInfo(H("Motor\\node.exe"),"\""+H("Kaynak/surum.cjs")+"\" 2.4.0"){UseShellExecute=false,CreateNoWindow=true,RedirectStandardOutput=true};
  using(var proc=Process.Start(pi)){return proc.StandardOutput.ReadToEnd().Trim();}
  });
  if(IsDisposed||!System.Text.RegularExpressions.Regex.IsMatch(name,@"^Puffy-Kurulum-\d+\.\d+\.\d+\.exe$"))return;
@@ -53,8 +54,25 @@ partial class Opus : Form {
  link.Enabled=!busy;
  }catch(Exception ex){Debug.WriteLine(ex.Message);}
  }
+ void batchOptions(){
+ using(var w=new Form{Text=F("Çok dilli çeviri","Multi-language translation","Mehrsprachige Übersetzung","Traduction multilingue","Перевод на несколько языков"),StartPosition=FormStartPosition.CenterParent,FormBorderStyle=FormBorderStyle.FixedDialog,MinimizeBox=false,MaximizeBox=false,BackColor=ink,ForeColor=Color.White,ClientSize=new Size(520,345),Font=Font}){
+ var label=new Label{Text=F("Dilleri seç. Eksik metinler sırayla Google’a gönderilir. Kota dolarsa işlem durur. Aynı dilleri seçerek devam edebilirsin.","Select languages. Missing lines go to Google in order. Select again to resume after quota limits.","Sprachen wählen. Fehlende Texte gehen an Google. Nach einem Limit erneut auswählen.","Choisis les langues. Les lignes manquantes sont envoyées à Google. Resélectionne pour reprendre.","Выбери языки. Недостающие строки отправляются Google. Повтори выбор для продолжения.")};
+ label.SetBounds(22,17,470,75);w.Controls.Add(label);
+ var choices=new CheckedListBox{BackColor=slate,ForeColor=Color.White,CheckOnClick=true,BorderStyle=BorderStyle.None,Font=new Font("Segoe UI",12)};
+ for(int i=0;i<4;i++)choices.Items.Add(targetBox.Items[i],targets[i]==target);
+ choices.SetBounds(22,97,475,125);w.Controls.Add(choices);
+ var sample=new CheckBox{Text=F("Dil başına en fazla 10 yeni satır","Up to 10 new lines per language","Bis zu 10 neue Zeilen pro Sprache","10 nouvelles lignes maximum par langue","До 10 новых строк на язык"),Checked=true};sample.SetBounds(22,224,475,30);w.Controls.Add(sample);
+ var start=new Button{Text=T("Çeviriyi başlat"),ForeColor=ink,BackColor=mint,FlatStyle=FlatStyle.Flat,DialogResult=DialogResult.OK};
+ start.SetBounds(254,276,242,43);w.Controls.Add(start);
+ start.Enabled=choices.CheckedItems.Count>0;choices.ItemCheck+=(s,e)=>start.Enabled=choices.CheckedItems.Count+(e.NewValue==CheckState.Checked?1:-1)>0;
+ if(w.ShowDialog(this)==DialogResult.OK){
+ var codes=String.Join(",",choices.CheckedIndices.Cast<int>().Select(i=>targets[i]));
+ run(sample.Checked?"batchSample":"batch",codes);
+ }
+ }}
  void menu(){
  var m=new ContextMenuStrip();
+ if(exe!=null&&meta!=null&&meta.lines>0&&String.IsNullOrEmpty(meta.lang))m.Items.Add(F("Çok dilli çeviri","Multi-language translation","Mehrsprachige Übersetzung","Traduction multilingue","Перевод на несколько языков"),null,(o,e)=>batchOptions());
  m.Items.Add(T("Google ayarları"),null,(o,e)=>settings());
  if(meta!=null&&meta.lines>0)m.Items.Add(T("Yedekler"),null,(o,e)=>run("backup",null));
  if(target!="en"&&meta!=null&&meta.lines>0&&String.IsNullOrEmpty(meta.lang)){
@@ -127,8 +145,7 @@ partial class Opus : Form {
  void meter(int done,int total){progress=total>0?Math.Min(1f,(float)done/total):0;Invalidate(new Rectangle(309,204,64,64));fill.Width=total>0?(int)Math.Round(track.Width*Math.Min(1,done/(double)total)):0;}
  string summary(){if(target=="en")return "English • "+new[]{"Orijinal oyun dili","Original game language","Originalsprache","Langue originale","Язык оригинала"}[lang];
  if(target!="tr"&&meta.lines>0&&meta.done==meta.total)return targetBox.Text+" • "+T("Tamamlandı");if(meta.lines>0&&meta.done==meta.total)return T("Çeviri hazır. Oyunu Türkçe başlatabilirsin.");
- if(target!="tr"&&meta.lines>0&&connected())return targetBox.Text+" • "+new[]{"Çok dilli Google bağlantısı gerekli. Diğer işlemler → Bağlantıyı test et.","Requires multilingual Google support. More → Test connection.","Mehrsprachige Google-Verbindung erforderlich. Verbindung testen.","Connexion Google multilingue requise. Testez la connexion.","Требуется многоязычное подключение Google. Проверьте соединение."}[lang];
- if(meta.lines>0&&!connected())return T("Önce Google ayarlarını tamamla.");
+  if(meta.lines>0&&!connected())return T("Önce Google ayarlarını tamamla.");
  return meta.nativeCount>0?T("Türkçe oyna ile oyunun kendi çevirisini açabilirsin."):meta.lines==0?T("Bu sürüm yalnızca okunabilir .rpy kaynakları veya hazır Türkçe dil paketi olan oyunları destekler."):T("Başlatınca eksik metinler Google’a gider. Oyun dosyaları değişmez.");}
  void refresh(){
  meta=js.Deserialize<Meta>(File.ReadAllText(P("oyun.json")));renderMeta();}
@@ -152,6 +169,18 @@ partial class Opus : Form {
  if(!File.Exists(file))return;
  try{
  var r=await Task.Run(()=>new JavaScriptSerializer().Deserialize<State>(File.ReadAllText(file)));if(active!=working||!busy)return;
+ if(!String.IsNullOrEmpty(r.batch)){
+ var prefix=r.position+"/"+r.size+"  ·  "+r.batch;
+ if(r.state=="running"){
+ session.Text=prefix+"    "+r.done+" / "+r.total;
+ if(r.total>0){meter(r.done,r.total);stats.Text=String.Format("{0:0}%",100.0*r.done/r.total);count.Text=r.batch+"    "+r.done+" / "+r.total;remaining.Text=r.position+" / "+r.size;detail.Text=T("Çeviri devam ediyor");}
+ status.Text=message(r.message);
+ }else{
+ session.Text=String.Join("   ",(r.results??new ResultRow[0]).Select(x=>x.lang.ToUpperInvariant()+" "+x.done+"/"+x.total));
+ status.Text=r.state=="finished"?F("Sıra tamamlandı. Sonuçlar yukarıda, her dilin profili ayrı.","Queue finished. See totals above.","Warteschlange fertig. Ergebnisse oben.","File terminée. Résultats ci-dessus.","Очередь завершена. Итоги выше."):prefix+" · "+(r.state=="paused"?message("Duraklatıldı."):r.state=="quota"?message("Google kotası"):T("Bağlantı hatası"));
+ }
+ return;
+ }
  if(r.message!=null&&r.message.Contains("Bridge.gs")){status.Text=F("Çeviri kaydedilmedi. Bu dil için Google Bridge.gs güncellemesi gerekiyor.","No translation saved. Update Google Bridge.gs for this language.","Keine Übersetzung gespeichert. Google Bridge.gs aktualisieren.","Aucune traduction enregistrée. Mets à jour Google Bridge.gs.","Перевод не сохранён. Обнови Google Bridge.gs.");return;}
  status.Text=r.eta>0&&r.message.StartsWith("Google kotası")?T("Kota sınırı. Yeniden deneme bekleniyor."):message(r.message);
  session.Text=working?r.done+" / "+r.total+(r.eta>0?"    ·    "+String.Format(T("Yaklaşık {0} dk"),Math.Ceiling(r.eta/60.0)):""):"";
@@ -165,19 +194,21 @@ partial class Opus : Form {
  }
  async void run(string mode,string file){
  if(busy||exe==null)return;
- bool online=mode=="all"||mode=="sample"||mode=="test";
+ bool batch=mode=="batch"||mode=="batchSample";
+ bool online=batch||mode=="all"||mode=="sample"||mode=="test";
  busy=true;working=online&&mode!="test";enabled();
  status.Text=online?T("Google bağlantısı kuruluyor…"):T("Kaynaklar taranıyor…");session.Text="";
  try{
  if(online&&!connected()){status.Text=T("Önce Google ayarlarını tamamla.");return;}
  string token=online?secret():null;
  if(online){File.Delete(P("opus.stop"));File.Delete(P("ilerleme.json"));timer.Start();}
- var args="\""+H(online?"Kaynak/otomatik.cjs":"Kaynak/game.cjs")+"\" \""+Path.Combine(Path.GetDirectoryName(exe),"game")+"\"";
+ var args="\""+H(batch?"Kaynak/sira.cjs":online?"Kaynak/otomatik.cjs":"Kaynak/game.cjs")+"\" \""+Path.Combine(Path.GetDirectoryName(exe),"game")+"\"";
  if(mode=="backup")args+=" --backup";
  if(mode=="edit")args+=" --edit";
- if(online)args+=" "+mode;
+ if(batch)args+=" "+file+(mode=="batchSample"?" sample":" all");
+ else if(online)args+=" "+mode;
  if(mode=="restore")args+=" --restore "+file;
- else if(file!=null)args+=" --google \""+file+"\"";
+ else if(!batch&&file!=null)args+=" --google \""+file+"\"";
  var pi=new ProcessStartInfo(H("Motor\\node.exe"),args){WorkingDirectory=folder,CreateNoWindow=true,UseShellExecute=false,RedirectStandardInput=online,RedirectStandardError=true,StandardErrorEncoding=Encoding.UTF8};
  pi.EnvironmentVariables["PUFFY_TARGET"]=target;
  pi.EnvironmentVariables["PUFFY_NMM"]=exe.Equals(original,StringComparison.OrdinalIgnoreCase)?"1":"0";
@@ -191,13 +222,13 @@ partial class Opus : Form {
  if(mode=="restore"){status.Text=T("Yedek doğrulanamadı.");return;}
  if(!online&&mode!="backup")meta=null;
  status.Text=T("İşlem durdu. Oyun dosyalarını veya içe aktarılan çevirileri kontrol et.");
- if(online){working=false;await update();}return;
+ if(online){working=false;if(batch&&meta!=null)renderMeta();await update();}return;
  }}
  if(mode=="backup"){Process.Start(P("Yedekler"));status.Text=T("Yedekler");return;}
  refresh();
  if(mode=="import"&&Path.GetExtension(file).Equals(".puffypack",StringComparison.OrdinalIgnoreCase)){status.Text=meta.imported+" · "+F("yeni çeviri eklendi. Mevcut satırlar korundu.","new translations. Existing lines preserved.","neue Übersetzungen. Bestehende Zeilen bleiben erhalten.","nouvelles traductions. Lignes existantes conservées.","новых переводов. Прежние строки сохранены.");return;}
  if(mode=="edit"||mode=="restore"){status.Text=T("Düzenlemeler kaydedildi. Açık oyunu yeniden başlat.");return;}
- if(online){working=false;await update();if(meta.lines>0&&meta.done==meta.total&&mode!="test")status.Text=summary();}
+ if(online){working=false;await update();if(!batch&&meta.lines>0&&meta.done==meta.total&&mode!="test")status.Text=summary();}
  else status.Text=summary();
  }catch(Exception ex){status.Text=ex.Message;}
  finally{busy=working=false;timer.Stop();enabled();}
@@ -253,7 +284,7 @@ partial class Opus : Form {
  ClientSize=new Size(976,620);BackColor=ink;ForeColor=Color.White;DoubleBuffered=true;
  Font=new Font("Segoe UI",10);StartPosition=FormStartPosition.CenterScreen;FormBorderStyle=FormBorderStyle.FixedSingle;MaximizeBox=false;
  L("Puffy",93,34,106,48,20,Color.White,true);
- L("2.3.1",184,49,64,26,9,mint,true);
+ L("2.4.0",184,49,64,26,9,mint,true);
  L("OYUNLARIM",35,107,205,25,9,dim,true);
  list.SetBounds(27,142,220,299);list.BorderStyle=BorderStyle.None;list.Font=new Font("Segoe UI",10);list.BackColor=Color.FromArgb(20,28,42);list.ForeColor=Color.White;list.DrawMode=DrawMode.OwnerDrawFixed;list.ItemHeight=53;
  list.DrawItem+=(o,e)=>{if(e.Index<0)return;var g=e.Graphics;g.SmoothingMode=System.Drawing.Drawing2D.SmoothingMode.AntiAlias;bool selected=list.SelectedIndex==e.Index;

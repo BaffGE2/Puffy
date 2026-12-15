@@ -1,16 +1,22 @@
-# Puffy 2.3.1
+# Puffy 2.4.0
 
 Windows için Ren’Py oyun çeviri ve düzeltme aracı. Bu depo kaynak kodunu içerir. Oyunlar, kullanıcı profilleri, bağlantı anahtarları, Node.js ve kurulum dosyaları depoya dahil değildir.
 
 ## Hızlı başlangıç
 
-1. Puffy’yi kapatıp **Puffy-Kurulum-2.3.1.exe** dosyasını çalıştır. Güncelleme için mevcut Puffy klasörünü seç. Varsayılan konum Windows masaüstündeki Puffy klasörüdür.
+1. Puffy’yi kapatıp **Puffy-Kurulum-2.4.0.exe** dosyasını çalıştır. Güncelleme için mevcut Puffy klasörünü seç. Varsayılan konum Windows masaüstündeki Puffy klasörüdür.
 2. **Kurulum dosyasını Puffy klasöründe sakla** seçeneği açıksa kurucu da aynı klasöre kopyalanır. Eski sürümlerin kurucuları ve Veri klasörü korunur.
 3. **Steam’i tara** veya **Oyun ekle** ile oyunun kendi .exe dosyasını seç.
 4. Üstteki arayüz dili menüleri değiştirir. Alttaki oyun dili çevrilecek hedefi seçer. İngilizce seçeneği orijinal oyunu açar.
 5. Hazır bir çeviri yoksa **Diğer işlemler → Google ayarları** bölümünde kendi imzalı bağlantını tanımla. **Bağlantıyı test et**, ardından **10 satır dene** ile sonucu kontrol et.
 6. **Çeviriyi başlat** ile devam et. Eksik metinler yapılandırdığın Google Apps Script hizmetine gönderilir. Çeviriyi duraklatıp daha sonra sürdürebilirsin. Kota dolarsa bekle.
 7. Oyun dilini gösteren oynat düğmesini kullan. Düzeltmeleri görmek için oyunu kapatıp Puffy’den yeniden başlat.
+
+## Çok dilli otomasyon
+
+**Diğer işlemler → Çok dilli çeviri** ile Türkçe, Almanca, Fransızca ve Rusçadan istediğin dilleri işaretle. İngilizce orijinal oyundur. Varsayılan deneme her dilde en fazla 10 eksik satır işler. Tam çeviri için deneme kutusunu kaldır. Seçilen diller sırayla, ayrı çeviri hafızalarıyla işlenir. Üstteki göstergeler etkin dilin o anki işini, bitiş satırı dil profillerinin toplamlarını gösterir.
+
+Duraklatma mevcut paketin ardından geçerli olur. Kota veya bağlantı hatası sırayı durdurur. Tekrar aynı dilleri seçip başlattığında kayıtlı karşılıklar korunur. İnceleme bekleyen satırlar otomatik yeniden gönderilmez. Tamamlanan profili görmek için sağ alttan oyun dilini seç. Menü ve özel isimlerin yerleşik karşılıkları toplam sayıya dahildir.
 
 ## Google hesabı olmadan çevrimdışı test
 
@@ -67,6 +73,7 @@ Kaynak klasöründeki şablonları kişisel bilgilerle değiştirme. Paketleme a
 
 | Sürüm | Değişiklik |
 |---|---|
+| 2.4.0 | Çoklu dil sırası, deneme ve tam çeviri, Rusça değişken koruması, Türkçe konuşma düzeltmeleri |
 | 2.3.1 | Çevrimdışı test paketi paylaşımı, biçim düzeltmeleri ve güvenli birleştirme testleri |
 | 2.3.0 | Sahne seçmeli yerel test raporları, öneri önizleme, kurucu arşivleme, imzalı bağlantı için şablon ve testler |
 | 2.2.1 | Arayüz yenilemesi, dil kontrolü ve üç dilde menü karşılıkları |

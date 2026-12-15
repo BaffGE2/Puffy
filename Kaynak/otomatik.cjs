@@ -8,7 +8,7 @@ function good(src,v){
  return typeof v==='string'&&v.trim()&&v!==src&&v.length<=src.length*5+100&&!/[\r\x00-\x09\uFFFD]/.test(v)&&marks(src)===marks(v)
 }
 const {snapshot,cooldown}=require('./koruma.cjs')
-async function run(root,limit,request,retries=0){
+async function run(root,limit,request,retries=0,options={}){
  snapshot()
  const build=(...args)=>cp.execFileSync(process.execPath,[require('path').join(__dirname,'game.cjs'),root,...args],{windowsHide:true,stdio:'pipe'})
  const pending='opus.pending.json',review='inceleme.json'
@@ -20,7 +20,7 @@ async function run(root,limit,request,retries=0){
  if(Object.keys(buffer).length){save(pending,buffer);build('--google',pending);buffer={};save(pending,buffer)}
  }
  let translated=0
- const report=(message,done=0,total=0,eta=0)=>save('ilerleme.json',{message,done,total,eta,translated,review:Object.keys(skipped).length})
+ const report=(message,done=0,total=0,eta=0)=>(options.report||((r)=>save('ilerleme.json',r)))({message,done,total,eta,translated,review:Object.keys(skipped).length})
  report('Oyun taranıyor')
  build()
  const meta=read('oyun.json')
@@ -35,7 +35,7 @@ async function run(root,limit,request,retries=0){
  let done=0,message=''
  try{
  while(done<total){
- if(fs.existsSync('opus.stop')){message='Duraklatıldı. Devam etmek için yeniden başlat.';break}
+ if(fs.existsSync(options.stop||'opus.stop')){message='Duraklatıldı. Devam etmek için yeniden başlat.';break}
  const part=queue.slice(done,done+12)
  report('Çeviri devam ediyor',done,total,done?Math.round((Date.now()-start)*(total-done)/done/1000):0)
  const inputs=part.map(x=>prepare(x.text,require('path').basename(process.cwd())==='NoMoreMoney'||process.env.PUFFY_NMM==='1'))
@@ -65,6 +65,7 @@ async function run(root,limit,request,retries=0){
  finally{flush();snapshot()}
  const left=read('Opus-Paket.opus').length
  report((message||'İşlem tamamlandı.')+' Kalan '+left+' • İnceleme '+Object.keys(skipped).length,done,total)
+ return {message,translated,left}
 }
 module.exports={run,good,read,save}
 const endpoint=fs.existsSync(require('path').join(__dirname,'../Veri/google.txt'))?fs.readFileSync(require('path').join(__dirname,'../Veri/google.txt'),'utf8').trim():''
@@ -100,6 +101,9 @@ if(require.main===module){
  main().catch(e=>{save('ilerleme.json',{message:'İşlem durdu. '+(e.cause?.code||e.message.split('\n')[0]).slice(0,120),done:0,total:0,eta:0});process.exitCode=1})
 }
 function prepare(text,special=false){
+ // The signed Google bridge preserves original bracketed tokens and title-case names.
+ // Russian transliteration makes synthetic uppercase aliases impossible to restore.
+ if(process.env.PUFFY_TARGET==='ru')return {input:text,restore:value=>value}
  const names=[]
  const protectedNames={mother:'CHARLOTTE',mom:'CHARLOTTE',mommy:'CHARLOTTE',dad:'ERWIN',father:'ERWIN',sister:'TRIS',sis:'TRIS',bro:'TOBY',brother:'TOBY'}
  const input=text.replace(/\[(?:toby|mother|mom|mommy|dad|father|sister|sis|bro|brother)(?:![cu])?\]|\b(?:Toby|Emma|Charlotte|Darlene|Katrina|Erwin|Tris|Patricia|Lisa|Sheila|Lauren|Beatrice|Cindy)\b/g,s=>{

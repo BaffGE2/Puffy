@@ -57,11 +57,39 @@ phrases.push(
  ["So I'll give you a chance. If you manage to sell the apartment, you get 20\\% of the profit.","Sana bir şans vereceğim. Daireyi satarsan kârın \\%20’si senin.","Ich gebe dir eine Chance. Wenn du die Wohnung verkaufst, bekommst du 20\\% vom Gewinn.",null,"Je vais te donner ta chance. Si tu vends l’appartement, tu touches 20\\% des bénéfices.","Дам тебе шанс. Если продашь квартиру, получишь 20\\% прибыли."],
  ["You're in a relationship with another woman even though you're not 100\\% sure you're a lesbian. Most likely you had some failed relationships and your heart got broken so badly, that you lost trust in men.","Lezbiyen olduğundan \\%100 emin değilsin ama bir kadınla birliktesin. Herhâlde birkaç ilişkin kötü bitti ve kalbin öyle kırıldı ki erkeklere güvenini kaybettin.","Du bist mit einer Frau zusammen, obwohl du dir nicht zu 100\\% sicher bist, ob du lesbisch bist. Vermutlich haben dich ein paar gescheiterte Beziehungen so verletzt, dass du Männern nicht mehr vertraust.",null,"Tu sors avec une femme alors que tu n’es pas sûre à 100\\% d’être lesbienne. Tu as sans doute vécu des ruptures si douloureuses que tu as perdu confiance en les hommes.","Ты встречаешься с женщиной, хотя не уверена на 100\\%, что ты лесбиянка. Наверное, после нескольких неудачных отношений тебе было так больно, что ты перестала доверять мужчинам."]
 )
+const conversation=new Map([
+ ["Do you know how to give hand massages?","El masajı yapmayı biliyor musun?"],
+ ["Even if I do, why do you think I'd give you one?","Bilsem bile sana niye masaj yapayım ki?"],
+ ["Because I'm your little [sister] and my hand hurts from too much writing.","Çünkü biz [sister]yız. O kadar çok yazdım ki elim ağrıyor."],
+ ["Thank you! You're the best big [brother] I could have ever asked for.","Sağ ol! Senin gibi bir [brother] daha bulamam."],
+ ["Wait for my call. I'll be in touch when I need you here!","Benden haber bekle. Sana burada ihtiyacım olunca ararım!"],
+ ["Can't wait for your call. I love hearing your voice.","Aramanı iple çekiyorum. Sesini duymak çok hoşuma gidiyor."],
+ ["Be good and take good care of your [sister]. Okay?","Uslu dur, [sister]na da iyi bak. Tamam mı?"],
+ ["See you tonight or hopefully tomorrow morning!","Akşam görüşürüz! Hatta umarım yarın sabah görüşürüz!"],
+ ["Umm... Do you have something in your pocket?","Şey… Cebinde bir şey mi var?"],
+ ["Of course not! Let me tell you a secret.","Tabii ki hayır! Sana bir sır vereyim."],
+ ["You know [toby!c]? I'm glad that you broke up with your girlfriend. I was going to feel bad for fucking you while you're in a relationship.","Biliyor musun [toby!c]? Kız arkadaşından ayrıldığına sevindim. Senin biriyle ilişkin varken birlikte olsaydık kendimi kötü hissederdim."],
+ ["Maybe, but I was horny all week, so sooner or later I would have called.","Belki ama bütün hafta canım seni çekti. Er ya da geç arardım zaten."],
+ ["The fact that I didn't let you fuck me on the beach. I was horny the whole week after that.","Sahilde seninle birlikte olmayı reddetmem. Sonrasında bir hafta boyunca canım seni çekti."],
+ ["She's my girlfriend.","O benim kız arkadaşım."],
+ ["She cares too much about me, but she hates to admit it.","Beni çok önemsiyor ama bunu bir türlü kabul etmek istemiyor."],
+ ["{size=12}{color=#FDCA6E}* thinking *{/color}{/size}\n{i}Someone's in trouble.{/i}","{size=12}{color=#FDCA6E}* iç ses *{/color}{/size}\n{i}Birilerinin başı dertte.{/i}"]
+])
+const thoughts=[
+ ["I used to be in the same class as her [sister], Cindy. That's how we met.","Emma’nın [sister] olan Cindy’yle aynı sınıftaydık. Emma’yla böyle tanıştık.","Ich war früher mit ihrer [sister] Cindy in einer Klasse. So habe ich Emma kennengelernt.","J’étais dans la même classe que Cindy, sa [sister]. C’est comme ça que j’ai rencontré Emma.","Её [sister] Синди училась со мной в одном классе. Так я и познакомился с Эммой."],
+ ["I was paying Cindy to help me with my homework. By help, I mean she was doing it all for me.","Ödevlerime yardım etsin diye Cindy’ye para veriyordum. Yardım dediğim de hepsini benim yerime yapmasıydı.","Ich hab Cindy dafür bezahlt, dass sie mir bei den Hausaufgaben hilft. Und mit Hilfe meine ich, dass sie alles für mich gemacht hat.","Je payais Cindy pour m’aider à faire mes devoirs. Enfin, quand je dis m’aider, elle faisait tout à ma place.","Я платил Синди за помощь с домашкой. Ну, в смысле, она всё делала за меня."]
+]
+for(const [src,tr,de,fr,ru] of thoughts){
+ const line=(caption,value)=>'{size=12}{color=#FDCA6E}* '+caption+' *{/color}{/size}\n{i}'+value+'{/i}'
+ phrases.push([line('thinking',src),line('iç ses',tr),line('Gedanken',de),null,line('pensée',fr),line('про себя',ru)])
+}
 const table=new Map(phrases.map(p=>[p[0],p]))
 function local(src,lang){
  const i=languages.indexOf(lang)
  if(i<0)throw Error('Hedef dil geçersiz')
  if(lang==='en')return src
+ if(lang==='ru'&&src.endsWith("I can't believe that my [dad]'s company went bankrupt and now we have to move.{/i}"))return src.replace('* thinking *','* про себя *').replace("I can't believe that my [dad]'s company went bankrupt and now we have to move.","Не могу поверить! [dad] разорился, его компания обанкротилась, и теперь нам нужно переехать.")
+ if(lang==='tr'&&conversation.has(src))return conversation.get(src)
  const v=table.get(src)?.[i+1]
  return v&&src.startsWith('{i}')?'{i}'+v+'{/i}':v
 }
