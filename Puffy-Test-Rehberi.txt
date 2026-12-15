@@ -1,0 +1,45 @@
+﻿PUFFY 2.3.1   /   WINDOWS TEST REHBERİ
+15 Aralık 2026
+
+Bu ZIP, kurucuyu ve bu rehberi içerir. Oyun, çeviri paketi ve Google
+anahtarı dahil değildir. Oyunun bilgisayarında kurulu olması gerekir.
+
+1. KURULUM
+ZIP’i bir klasöre çıkar. Puffy açıksa kapat. Puffy-Kurulum-2.3.1.exe
+dosyasını aç. Mevcut profilden bağımsız bir test için boş bir klasör seç.
+Güncelleme yapıyorsan mevcut Puffy klasörünü seç. Kurulum bitince
+Puffy’yi aç.
+
+2. ÇEVRİMDIŞI TEST
+Steam’i tara veya Oyun ekle ile oyunun kendi .exe dosyasını seç.
+Sağ alttan oyun dilini seç. Sağ üstteki seçim Puffy arayüzünü değiştirir.
+Sana ayrıca bir .puffypack verildiyse Diğer işlemler → Çeviri içe aktar
+ile aç. Oyun sürümü ve dil paketle eşleşmeli. İçe aktarma yalnızca
+boş satırları doldurur. Çeviriyi başlat düğmesine basman gerekmez.
+Oynat düğmesiyle oyunu Puffy’den başlat. Bu işlem için Google anahtarı
+gerekmez. Paket yoksa tam çeviri için test sorumlusuyla görüş.
+
+3. KONTROL LİSTESİ
+[ ] Yeni oyun, isim girişi, gün veya saat geçişleri
+[ ] Ana menü, ayarlar, kayıt ve yükleme, geçmiş, başarımlar
+[ ] Seçenekler, kısa replikler, özel isimler, hitap şekli
+[ ] Para, yüzde, sayı, boş satır ve bozuk karakterler
+[ ] Taşan metinler, görsele gömülü yazılar, çevrilmemiş bölümler
+[ ] Oyunu kapatıp Puffy’den yeniden açınca değişiklikler korunuyor mu?
+
+4. BİR SORUN BULURSAN
+Düzenle ve sözlük → Tümü filtresinde repliğin kısa bir parçasını ara.
+Satırı seç, Rapor yaz düğmesine bas. Doğru sahneyi ve hata türünü seç.
+Bulamadığın bir yazı için Listede yok düğmesine basıp metni elle gir.
+Öneri yazmak isteğe bağlıdır. Not alanına bölümü, kim konuşuyor,
+hangi seçimden sonra oldu ve ne görmeyi bekliyordun bilgilerini ekle.
+
+Raporu kaydet ile her sorun için ayrı .puffyreport oluştur.
+Rapor otomatik gönderilmez. Dosyayı kontrol edip test sorumlusuna
+kendin ilet. İstersen sadece ilgili yazıyı gösteren bir ekran görüntüsü
+ekle. Kişisel bilgi, bağlantı anahtarı, oyun kayıtları veya Veri
+klasörünü paylaşma. Bir dilin doğallığından emin değilsen yalnızca
+gözlemlediğin hatayı yaz.
+
+%100 göstergesi taranan metinlerin dolu olduğunu belirtir.
+Anlam doğruluğu veya ekrandaki tüm yazıların çevrildiği garantisi vermez.

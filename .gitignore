@@ -17,3 +17,8 @@
 *.opus
 *.rpy
 .env*
+
+!/Puffy-Test-Rehberi.txt
+!/.github/
+!/.github/ISSUE_TEMPLATE/
+!/.github/ISSUE_TEMPLATE/puffy-test.md
