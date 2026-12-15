@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.IO;
 using System.Linq;
 partial class Opus {
@@ -7,6 +7,9 @@ partial class Opus {
  try{int i=int.Parse(File.ReadAllText(H("Veri/ui.txt")));return i>=0&&i<5?i:0;}catch{return 0;}
  }
  static readonly string[][] labels={
+ new[]{"Güncelleme hazır","Update ready","Update verfügbar","Mise à jour prête","Обновление готово"},
+ new[]{"Yedekler","Backups","Sicherungen","Sauvegardes","Резервные копии"},
+ new[]{"Kota sınırı. Yeniden deneme bekleniyor.","Limit reached. Waiting to retry.","Limit erreicht. Warte auf neuen Versuch.","Limite atteinte. Nouvelle tentative en attente.","Лимит достигнут. Ожидание повтора."},
  new[]{"OYUNLARIM","My games","Meine Spiele","Mes jeux","Мои игры"},
  new[]{"+   Oyun ekle","+ Add game","+ Spiel hinzufügen","+ Ajouter un jeu","+ Добавить игру"},
  new[]{"Steam’i tara","Scan Steam","Steam durchsuchen","Analyser Steam","Поиск в Steam"},

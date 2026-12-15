@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.IO;
 using System.Text;
 using System.Drawing;
@@ -10,7 +10,7 @@ using System.Collections.Generic;
 using System.Security.Cryptography;
 using System.Linq;
 
-[assembly:System.Reflection.AssemblyVersion("1.3.1.0")]
+[assembly:System.Reflection.AssemblyVersion("1.4.0.0")]
 partial class Opus : Form {
  static readonly string home=AppDomain.CurrentDomain.BaseDirectory;
  static string H(string f){return Path.Combine(home,f);}
@@ -32,15 +32,27 @@ partial class Opus : Form {
  Button translate,pause,play,review,more;
  ComboBox languages=new ComboBox();
  void language(){
- Text="Puffy 1.3.1   •   "+T("Oyun çevirisi");
+ Text="Puffy 1.4.0   •   "+T("Oyun çevirisi");
  foreach(Control c in Controls)if(c.Tag is string)c.Text=T((string)c.Tag);
  enabled();
  session.Text="";
  if(meta!=null){title.Text=pretty(list.Text);renderMeta();status.Text=summary();}
  else {title.Text=T("Oyun ekleyerek başla");status.Text=T("Steam oyunlarını otomatik bulurum. Diğer oyunlar için Oyun ekle’ye tıkla.");}
  }
+ async Task checkUpdate(){
+ try{
+ var name=await Task.Run(()=>{
+ var pi=new ProcessStartInfo(H("Motor\\node.exe"),"\""+H("Kaynak/surum.cjs")+"\" 1.4.0"){UseShellExecute=false,CreateNoWindow=true,RedirectStandardOutput=true};
+ using(var proc=Process.Start(pi)){return proc.StandardOutput.ReadToEnd().Trim();}
+ });
+ if(IsDisposed||!System.Text.RegularExpressions.Regex.IsMatch(name,@"^Puffy-Kurulum-\d+\.\d+\.\d+\.exe$"))return;
+ var link=B(T("Güncelleme hazır"),535,527,240,()=>Process.Start(H("Guncelleme")));
+ link.Enabled=!busy;
+ }catch(Exception ex){Debug.WriteLine(ex.Message);}
+ }
  void menu(){
  var m=new ContextMenuStrip();
+ if(meta!=null&&meta.lines>0)m.Items.Add(T("Yedekler"),null,(o,e)=>run("backup",null));
  if(meta!=null&&meta.lines>0&&String.IsNullOrEmpty(meta.lang)){
  m.Items.Add(T("10 satır dene"),null,(o,e)=>run("sample",null));
  m.Items.Add(T("Çeviri içe aktar"),null,(o,e)=>{using(var d=new OpenFileDialog{Filter=T("Çeviri dosyası")+"|*.opustr;*.json"})if(d.ShowDialog()==DialogResult.OK)run("import",d.FileName);});
@@ -119,10 +131,10 @@ partial class Opus : Form {
  try{await poll(file,active);}finally{polling=false;}
  }
  async Task poll(string file,bool active){
- if(!File.Exists(P("ilerleme.json")))return;
+ if(!File.Exists(file))return;
  try{
  var r=await Task.Run(()=>new JavaScriptSerializer().Deserialize<State>(File.ReadAllText(file)));if(active!=working||!busy)return;
- status.Text=message(r.message);
+ status.Text=r.eta>0&&r.message.StartsWith("Google kotası")?T("Kota sınırı. Yeniden deneme bekleniyor."):message(r.message);
  session.Text=working?r.done+" / "+r.total+(r.eta>0?"    ·    "+String.Format(T("Yaklaşık {0} dk"),Math.Ceiling(r.eta/60.0)):""):"";
  if(working&&r.total>0&&r.done<r.total&&meta!=null)numbers(Math.Min(meta.total,meta.done+r.translated),meta.total,r.review);
  }catch(IOException){}catch(ArgumentException){}
@@ -141,6 +153,7 @@ partial class Opus : Form {
  string token=online?secret():null;
  if(online){File.Delete(P("opus.stop"));File.Delete(P("ilerleme.json"));timer.Start();}
  var args="\""+H(online?"Kaynak/otomatik.cjs":"Kaynak/game.cjs")+"\" \""+Path.Combine(Path.GetDirectoryName(exe),"game")+"\"";
+ if(mode=="backup")args+=" --backup";
  if(mode=="edit")args+=" --edit";
  if(online)args+=" "+mode;
  if(file!=null)args+=" --google \""+file+"\"";
@@ -151,10 +164,11 @@ partial class Opus : Form {
  if(p.ExitCode!=0){
  File.WriteAllText(P("son-hata.txt"),err);
  if(mode=="edit"){status.Text=T("Kaydedilemedi. Etiketleri, satır sonlarını ve sözlüğü kontrol et.");return;}
- if(!online)meta=null;
+ if(!online&&mode!="backup")meta=null;
  status.Text=T("İşlem durdu. Oyun dosyalarını veya içe aktarılan çevirileri kontrol et.");
  if(online){working=false;await update();}return;
  }}
+ if(mode=="backup"){Process.Start(P("Yedekler"));status.Text=T("Yedekler");return;}
  refresh();
  if(mode=="edit"){status.Text=T("Düzenlemeler kaydedildi. Açık oyunu yeniden başlat.");return;}
  if(online){working=false;await update();}
@@ -196,7 +210,7 @@ partial class Opus : Form {
  ClientSize=new Size(976,620);BackColor=ink;ForeColor=Color.White;DoubleBuffered=true;
  Font=new Font("Segoe UI",10);StartPosition=FormStartPosition.CenterScreen;FormBorderStyle=FormBorderStyle.FixedSingle;MaximizeBox=false;
  L("Puffy",93,34,106,48,20,Color.White,true);
- L("1.3.1",184,49,64,26,9,mint,true);
+ L("1.4.0",184,49,64,26,9,mint,true);
  L("OYUNLARIM",35,107,205,25,9,dim,true);
  list.SetBounds(27,142,220,299);list.BorderStyle=BorderStyle.None;list.Font=new Font("Segoe UI",10);list.BackColor=Color.FromArgb(28,30,46);list.ForeColor=Color.White;list.DrawMode=DrawMode.OwnerDrawFixed;list.ItemHeight=53;
  list.DrawItem+=(o,e)=>{if(e.Index<0)return;var g=e.Graphics;g.SmoothingMode=System.Drawing.Drawing2D.SmoothingMode.AntiAlias;bool selected=list.SelectedIndex==e.Index;
@@ -223,7 +237,7 @@ partial class Opus : Form {
  languages.SelectedIndex=lang;Controls.Add(languages);
  languages.SelectedIndexChanged+=(o,e)=>{lang=languages.SelectedIndex;try{File.WriteAllText(H("Veri/ui.txt"),lang.ToString());}catch(IOException){}language();};
   timer.Tick+=async(o,e)=>await update();FormClosing+=(o,e)=>{if(busy){e.Cancel=true;stop();}};
- language();Shown+=(o,e)=>rescan();
+ language();Shown+=async(o,e)=>{rescan();await checkUpdate();};
  }
  [STAThread]static void Main(string[] args){
  Directory.SetCurrentDirectory(home);Application.EnableVisualStyles();bool first;lang=readLanguage();
@@ -233,5 +247,3 @@ partial class Opus : Form {
  if(args.Length>0&&args[0]=="check"){f.CreateControl();Environment.ExitCode=f.secret().Length==44?0:1;return;}
  Application.Run(f);}}}
 }
-
-

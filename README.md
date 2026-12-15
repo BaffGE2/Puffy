@@ -1,4 +1,16 @@
-# Puffy 1.3.1
+# Puffy 1.4.0
+
+## Kurulum ve güncelleme
+
+Puffy kapalıyken Puffy-Kurulum-1.4.0.exe dosyasını çalıştır. Mevcut Puffy klasörünü veya boş bir klasör seç. Uygulama, motor ve kaynaklar yenilenir. Veri dizini korunur. Önceki uygulama dosyaları Yedek altında tutulur. Yerel kaynak değişikliklerini kurulumdan önce kaydet. Yeni kurulum kişisel Google bağlantısı içermez.
+
+Tam çeviride Google hizmeti durma sinyali verirse Puffy açık kaldığı sürece 30 ve 60 dakika arayla en fazla iki kez yeniden dener. Bu süreler kota yenilenme tahmini değildir. Duraklat ile beklemeyi kesebilirsin. Deneme modu otomatik tekrar yapmaz.
+
+Diğer işlemler → Yedekler ile etkin profilin yedeğini alıp klasörü aç. Çeviri başında ve sonunda, düzeltme ve içe aktarma öncesinde de yedek alınır. Profil başına son 10 farklı JSON yedeği saklanır. Geri yüklemek için Puffy kapalıyken önce profilin ayrı bir kopyasını al. Yedekteki her üst düzey alanın değerini profilde aynı adlı JSON dosyasına yaz. Sonra oyunu yeniden tara. Yedekler oyun metni içerir, paylaşma.
+
+Standart Program Files klasöründe kurulu ve BaffGE2/Puffy erişimine sahip GitHub CLI varsa açılışta son kararlı GitHub Release kontrol edilir. Uygun SHA-256 bilgisi taşıyan daha yeni Puffy-Kurulum-X.Y.Z.exe paketi Guncelleme dizinine indirilir ve doğrulanır. Kurulumu kullanıcı başlatır. Sadece kaynak kodu göndermek bir Release oluşturmaz.
+
+Paket üretmek için derleme sonrası proje kökünde Motor\node.exe Kaynak\paket.cjs çalıştır. Kurulumun temiz kurulum ve güncelleme testi geçici klasörde yürütülür.
 
 Sağ üstteki dil listesi Türkçe, İngilizce, Almanca, Fransızca ve Rusça arayüz sunar. Tercih Veri/ui.txt içinde saklanır. Oyun çevirisi İngilizceden Türkçeye yapılır. Deneme, içe aktarma ve bağlantı testi Diğer işlemler menüsündedir.
 
@@ -22,5 +34,3 @@ Steam’i tara, Steam kütüphanelerindeki Ren’Py oyunlarını yeniden arar. D
 Windows .NET Framework 4.8 ile Kaynak/Derle.cmd dosyasını çalıştır. Motor/node.exe olarak Node.js 24 gerekir. Google hizmeti için Bridge.gs içindeki yer tutucuyu kendi özel projen üzerinde yapılandır. Kaynak şablonuna gerçek anahtar yazma. Veri/google.txt dağıtım adresini, Veri/opus.key ise Windows DPAPI ile korunan eşleşen anahtarı içerir. Git yalnızca kaynakları izler. Gizli bilgileri, oyun içeriklerini ve yerel yedekleri depoya koyma.
 
 Basit .rpy diyalogları, desteklenen RPA-2.0 ve RPA-3.0 arşivleri ve yerleşik Türkçe paketler taranır. Sadece derlenmiş .rpyc dosyalarından yeni çeviri oluşturulamaz. Otomatik çeviriler bağlam hataları içerebilir.
-
-

@@ -1,4 +1,6 @@
 const fs=require('fs'),path=require('path'),root=process.argv[2]
+if(process.argv[3]==='--backup'){require('./koruma.cjs').snapshot();process.exit(0)}
+if(['--edit','--google'].includes(process.argv[3])&&process.argv[4]!=='opus.pending.json')require('./koruma.cjs').snapshot()
 const {info,files}=require('./Motor/scan.cjs').scan(root)
 const special=files.has('story/episode1.rpy')&&files.has('scripts/memories.rpy')&&fs.existsSync(path.join(root,'season_1.rpa'))
 if(!special&&path.resolve('.')===__dirname)throw Error('Ayrı oyun profili gerekli')
@@ -76,9 +78,11 @@ const entries=new Map()
 const tokens=s=>JSON.stringify(s.match(/\[[^\]]+\]|\{[^}]+\}/g)||[])
 for(const r of rows){
  let dest=profile(r.src,r.id,tr[r.id])
+ const timing=/^(?:[. ]|\{w\})+$/.test(r.src)&&r.src.includes('{w}')
+ if(timing&&!dest)dest=r.src
  if(!dest)continue
  if(special&&!dest.includes("{i}") && r.src.includes('* thinking *'))dest=r.src.replace('* thinking *','* iç ses *').replace(/(?<=\{i\}).*(?=\{\/i\})/s,()=>dest)
- if(tokens(dest)!==tokens(r.src)||!dest||(dest===r.src&&!Object.hasOwn(prefs.edits,r.id)))throw Error(r.id)
+ if(tokens(dest)!==tokens(r.src)||!dest||(dest===r.src&&!timing&&!Object.hasOwn(prefs.edits,r.id)))throw Error(r.id)
  entries.set(r.src,dest)
 }
 const seenIds=new Set(rows.map(r=>r.id))
@@ -208,6 +212,3 @@ if(!process.argv.includes('--test')){
  }
 }
 console.log('Hazir:',entries.size,'Bekleyen:',todo.length,'Bildirim:',notices.size-missing.length,'/',notices.size)
-
-
-

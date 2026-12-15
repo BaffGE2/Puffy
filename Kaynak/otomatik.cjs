@@ -7,7 +7,9 @@ function good(src,v){
  const marks=s=>JSON.stringify(s.match(/\[[^\]]+\]|\{[^}]+\}|\n|%|[\[\]{}\\]/g)||[])
  return typeof v==='string'&&v.trim()&&v!==src&&v.length<=src.length*5+100&&!/[\r\x00-\x09\uFFFD]/.test(v)&&marks(src)===marks(v)
 }
-async function run(root,limit,request){
+const {snapshot,cooldown}=require('./koruma.cjs')
+async function run(root,limit,request,retries=0){
+ snapshot()
  const build=(...args)=>cp.execFileSync(process.execPath,[require('path').join(__dirname,'game.cjs'),root,...args],{windowsHide:true,stdio:'pipe'})
  const pending='opus.pending.json',review='inceleme.json'
  const skipped=fs.existsSync(review)?read(review):{}
@@ -47,11 +49,19 @@ async function run(root,limit,request){
  }
  save(pending,buffer);save(review,skipped)
  if(Object.keys(buffer).length>=84)flush()
- if(res.stop){message='Google kotası veya hizmet sınırı. Daha sonra devam et.';break}
+ if(res.stop&&done<total&&retries>0){
+ flush();snapshot()
+ const minutes=retries===2?30:60
+ retries--
+ const resume=await cooldown(minutes,n=>report('Google kotası veya hizmet sınırı. '+n+' dk sonra yeniden denenecek.',done,total,n*60))
+ if(!resume){message='Duraklatıldı.';break}
+ continue
+ }
+ if(res.stop&&done<total){message='Google kotası veya hizmet sınırı. Daha sonra devam et.';break}
  if(done<total)await delay(500)
  }
  }catch(e){message='Bağlantı veya Google erişim hatası. Daha sonra devam et.'}
- finally{flush()}
+ finally{flush();snapshot()}
  const left=read('Opus-Paket.opus').length
  report((message||'İşlem tamamlandı.')+' Kalan '+left+' • İnceleme '+Object.keys(skipped).length,done,total)
 }
@@ -82,7 +92,7 @@ if(require.main===module){
  r.out=r.out.map((x,i)=>sample[i].restore(x))
  if(r.stop||r.out.length!==3||!r.out[1].includes('[toby!c]')||!r.out[2].includes('{/i}')||r.out[0]==='Good morning!')throw Error('Test başarısız')
  save('ilerleme.json',{message:'İmza doğrulandı • '+r.out.join('   '),done:3,total:3,eta:0})
- }else await run(process.argv[2],mode==='sample'?10:0,rows=>send(rows,key))
+ }else await run(process.argv[2],mode==='sample'?10:0,rows=>send(rows,key),mode==='all'?2:0)
  }
  main().catch(e=>{save('ilerleme.json',{message:'İşlem durdu. '+(e.cause?.code||e.message.split('\n')[0]).slice(0,120),done:0,total:0,eta:0});process.exitCode=1})
 }
@@ -109,4 +119,3 @@ function prepare(text,special=false){
  return {input,restore}
 }
 module.exports.prepare=prepare
-
