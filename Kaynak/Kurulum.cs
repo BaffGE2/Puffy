@@ -8,7 +8,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 using System.Collections.Generic;
-[assembly:AssemblyVersion("2.6.0.0")]
+[assembly:AssemblyVersion("2.6.1.0")]
 class Setup:Form {
  TextBox folder=new TextBox();
  Button install=new Button(),browse=new Button();
@@ -16,7 +16,7 @@ class Setup:Form {
  bool running;
  Setup(){
  Icon=System.Drawing.Icon.ExtractAssociatedIcon(Application.ExecutablePath);
- Text="Puffy   •   2.6.0";ClientSize=new Size(570,338);Font=new Font("Segoe UI",10);
+ Text="Puffy   •   2.6.1";ClientSize=new Size(570,338);Font=new Font("Segoe UI",10);
  StartPosition=FormStartPosition.CenterScreen;FormBorderStyle=FormBorderStyle.FixedDialog;MaximizeBox=false;
  BackColor=Color.FromArgb(20,28,42);ForeColor=Color.White;
  var title=new Label{Text="Puffy 2.6   /   Kurulum",Font=new Font("Segoe UI",18,FontStyle.Bold)};
@@ -124,7 +124,7 @@ class Setup:Form {
  Deploy(temp);Archive(temp);Archive(temp);
  if(!File.Exists(Path.Combine(temp,"Puffy-Kurulum-"+Assembly.GetExecutingAssembly().GetName().Version.ToString(3)+".exe")))return 4;
  var test=Path.Combine(temp,"Veri","test.txt");File.WriteAllText(test,"OK");Deploy(temp);
- if(AssemblyName.GetAssemblyName(Path.Combine(temp,"Puffy.exe")).Version!=new Version("2.6.0.0"))return 2;
+ if(AssemblyName.GetAssemblyName(Path.Combine(temp,"Puffy.exe")).Version!=new Version("2.6.1.0"))return 2;
  if(File.ReadAllText(test)!="OK"||!File.Exists(Path.Combine(temp,"Motor","node.exe")))return 1;
  Directory.Delete(temp,true);return 0;}
  Application.EnableVisualStyles();Application.Run(new Setup());return 0;}

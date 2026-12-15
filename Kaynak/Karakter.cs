@@ -43,6 +43,7 @@ partial class Opus {
  case "affection":return F("Eklenen hitap","Added endearment","Zusätzlicher Kosename","Surnom ajouté","Добавлено обращение");
  case "meaning":return F("Anlam","Meaning","Bedeutung","Sens","Смысл");
  case "spelled":return F("Sayı yazıyla","Spelled number","Zahl als Wort","Nombre en lettres","Число прописью");
+ case "language":return T("Dil kontrolü");
  case "format":return F("Sayı veya biçim","Number or format","Zahl oder Format","Nombre ou format","Число или формат");
  case "menu":return F("Seçim dili","Choice wording","Wortwahl","Formulation","Форма выбора");
  default:return "";

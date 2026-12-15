@@ -1,10 +1,10 @@
-# Puffy 2.6.0
+# Puffy 2.6.1
 
 Windows için Ren’Py oyun çeviri ve düzeltme aracı. Bu depo kaynak kodunu içerir. Oyunlar, kullanıcı profilleri, bağlantı anahtarları, Node.js ve kurulum dosyaları depoya dahil değildir.
 
 ## Hızlı başlangıç
 
-1. Puffy’yi kapatıp **Puffy-Kurulum-2.6.0.exe** dosyasını çalıştır. Güncelleme için mevcut Puffy klasörünü seç. Varsayılan konum Windows masaüstündeki Puffy klasörüdür.
+1. Puffy’yi kapatıp **Puffy-Kurulum-2.6.1.exe** dosyasını çalıştır. Güncelleme için mevcut Puffy klasörünü seç. Varsayılan konum Windows masaüstündeki Puffy klasörüdür.
 2. **Kurulum dosyasını Puffy klasöründe sakla** seçeneği açıksa kurucu da aynı klasöre kopyalanır. Eski sürümlerin kurucuları ve Veri klasörü korunur.
 3. **Steam’i tara** veya **Oyun ekle** ile oyunun kendi .exe dosyasını seç.
 4. Üstteki arayüz dili menüleri değiştirir. Alttaki oyun dili çevrilecek hedefi seçer. İngilizce seçeneği orijinal oyunu açar.
@@ -73,7 +73,7 @@ Kaynak klasöründeki şablonları kişisel bilgilerle değiştirme. Paketleme a
 
 | Sürüm | Değişiklik |
 |---|---|
-| 2.6.0 | Karakter ve muhatap profilleri, sahne sınırları, dört dilde hitap taraması, modelsiz öneriler |
+| 2.6.1 | Karakter ve muhatap profilleri, sahne sınırları, dört dilde hitap taraması, modelsiz öneriler |
 | 2.5.0 | İsteğe bağlı yerel öneriler, hitap sınıflandırıcısı, imzalı yerel arşiv denemesi |
 | 2.4.0 | Çoklu dil sırası, deneme ve tam çeviri, Rusça değişken koruması, Türkçe konuşma düzeltmeleri |
 | 2.3.1 | Çevrimdışı test paketi paylaşımı, biçim düzeltmeleri ve güvenli birleştirme testleri |
@@ -92,6 +92,10 @@ Kaynak klasöründeki şablonları kişisel bilgilerle değiştirme. Paketleme a
 3. Üslup notu örneği olarak “Kısa konuşur, hafif alaycıdır” yazabilirsin. Notu yerel dil modeli kullanır. İlişkinin değiştiği sahneler için dosya ve ilk/son satır ekle. 0 değeri açık sınırdır. Muhataba özgü kurallar önce, ardından dosyaya özgü ve başlangıç satırı daha geç olan kurallar değerlendirilir. **Kaydet ve tara** profili saklar ve inceleme listesini açar. Bu işlem oyun metnini değiştirmez.
 4. **Hızlı öneriler • modelsiz** sözlük ve seçim kurallarıyla çalışır. 16 kısa İngilizce soru için dil ve hitap uyarlamaları içerir. Cinsiyet bilgisi gerektiren bazı karşılıklar atlanır. **Yerel yapay zekâ önerileri (10)** ek olarak Qwen3 8B kullanabilir. Model dosyaları yoksa hızlı yöntem kullanılır. Ücretli API gerekmez. Yalnızca öneri üretir. Sonucu kullanıcı onaylar.
 5. Aynı İngilizce repliği birden fazla yerde değiştirebilecek öneriler otomatik sıradan çıkarılır. Düzeltme, profil ya da katalog değişirse önceki önerilerin görünmesi engellenir. Yeniden tarama yapabilirsin. Sahne sınırları yeni taramada kaynak betikten okunur. Tüm dallar ve dinamik yönlendirmeler çözülemez.
+
+### 2.6.1 • Yerel model kontrolü
+
+Dört dilde resmî ve samimi hitap örnekleri modele açıkça verilir. Kaynakta bulunmayan Çince, Korece ve Japonca yazılar ile Rusça dışındaki hedeflerde beklenmedik Kiril harfleri incelemeye alınır. Yerel modelin yanlış anlam ve iyelik hataları yapabildiği görüldü. Önerileri onaylamadan önce kaynak cümleyi kontrol et.
 
 ### 15 Aralık 2026 test notu
 

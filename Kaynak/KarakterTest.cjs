@@ -38,6 +38,9 @@ assert.equal(risk({src:'Hi [name].'},'Merhaba.','tr'),'format')
 assert.equal(risk({src:'It was 7 hours ago.'},'Yedi saat önceydi.','tr'),'spelled')
 assert.equal(risk({src:'It was 7 hours ago.'},'Sekiz saat önceydi.','tr'),'format')
 assert.equal(risk({src:'It was 7 [time].'},'Yedi saat önceydi.','tr'),'format')
+assert.equal(risk({src:'More time?'},'Biraz daha zaman mı需要?','tr'),'language')
+assert.equal(risk({src:'Ready?'},'Готовы?','de'),'language')
+assert.equal(risk({src:'Ready?'},'Готовы?','ru'),'')
 const dir=fs.mkdtempSync(path.join(require('os').tmpdir(),'puffy-voice-'))
 async function main(){
  try{

@@ -21,6 +21,7 @@ const pronouns={
 }
 function register(text,lang){
  const s=(text||'').replace(/\{[^}]*\}|\[[^\]]*\]/g,' ')
+ if(lang==='tr'&&/\b(?:gördün|istersin|verirsin|duydun)\s+m[üiıu]\b/iu.test(s))return 'informal'
  const [casual,polite]=(pronouns[lang]||[]).map(re=>re.test(s))
  return casual===polite?'unknown':casual?'informal':'formal'
 }
@@ -70,6 +71,9 @@ function stamp(dir){
 function risk(r,v,lang,info){
  if(!v?.trim())return 'missing'
  if(!valid(r.src,v))return lang==='tr'&&spelled(r.src,v)?'spelled':'format'
+ const clean=v.replace(/\{[^}]*\}|\[[^\]]*\]/g,'')
+ if(/[\p{Script=Han}\p{Script=Hangul}\p{Script=Hiragana}\p{Script=Katakana}]/u.test(clean)&&!/[\p{Script=Han}\p{Script=Hangul}\p{Script=Hiragana}\p{Script=Katakana}]/u.test(r.src))return 'language'
+ if(lang!=='ru'&&/\p{Script=Cyrillic}/u.test(clean)&&!/\p{Script=Cyrillic}/u.test(r.src))return 'language'
  const s=r.src.replace(/\{[^}]*\}|\[[^\]]*\]/g,'').trim()
  if(v===r.src&&/[a-z]{2,}\s+[a-z]{2,}/i.test(s))return 'english'
  if(lang==='tr'){
