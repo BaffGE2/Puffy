@@ -1,0 +1,77 @@
+using System;
+using System.IO;
+using System.Drawing;
+using System.Linq;
+using System.Data;
+using System.Windows.Forms;
+using System.Collections.Generic;
+using System.Text.RegularExpressions;
+partial class Opus {
+ static IEnumerable<string> steamGames(){
+ var roots=new HashSet<string>(StringComparer.OrdinalIgnoreCase){steam};
+ var path=Microsoft.Win32.Registry.GetValue(@"HKEY_CURRENT_USER\Software\Valve\Steam","SteamPath",null) as string;
+ foreach(var dir in new[]{Path.GetDirectoryName(steam),path==null?null:Path.Combine(path,"steamapps")}){
+ if(dir==null)continue;
+ roots.Add(Path.Combine(dir,"common"));
+ var vdf=Path.Combine(dir,"libraryfolders.vdf");
+ try{if(File.Exists(vdf))foreach(string line in File.ReadLines(vdf)){
+ var m=Regex.Match(line,"^\\s*\"(?:path|[0-9]+)\"\\s+\"([^\"]+)\"",RegexOptions.IgnoreCase);
+ if(m.Success){var p=m.Groups[1].Value.Replace(@"\\",@"\");if(Regex.IsMatch(p,@"^[A-Za-z]:[\\/]"))roots.Add(Path.Combine(p,"steamapps","common"));}
+ }}catch(IOException){}catch(UnauthorizedAccessException){}
+ }
+ var result=new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+ foreach(var r in roots)try{if(Directory.Exists(r))foreach(var x in Directory.GetDirectories(Path.GetFullPath(r)))result.Add(x);}catch(IOException){}catch(UnauthorizedAccessException){}
+ return result.OrderBy(x=>x.Equals(Path.GetDirectoryName(original),StringComparison.OrdinalIgnoreCase)?0:1);
+ }
+ void rescan(){string prev=exe;library();if(games.Count>0)list.SelectedIndex=Math.Max(0,games.IndexOf(prev));else{meta=null;enabled();status.Text="Ren’Py oyunu bulunamadı. Oyun ekle ile seçebilirsin.";}}
+ class Row {public string src{get;set;}public string tr{get;set;}public string id{get;set;}}
+ class Prefs {public Dictionary<string,string> edits=new Dictionary<string,string>();public Dictionary<string,string> terms=new Dictionary<string,string>();}
+ void editor(){
+ var prefs=File.Exists(P("duzen.json"))?js.Deserialize<Prefs>(File.ReadAllText(P("duzen.json"))):new Prefs();
+ var skipped=File.Exists(P("inceleme.json"))?js.Deserialize<Dictionary<string,object>>(File.ReadAllText(P("inceleme.json"))):new Dictionary<string,object>();
+ var t=new DataTable();foreach(var k in new[]{"ID","İngilizce","Mevcut çeviri","Düzeltmem","Durum"})t.Columns.Add(k);
+ foreach(var item in js.Deserialize<Row[]>(File.ReadAllText(P("katalog.json"))).GroupBy(x=>x.id).Select(g=>g.First())){
+ string v;prefs.edits.TryGetValue(item.id,out v);
+ t.Rows.Add(item.id,item.src,item.tr,v,item.tr!=""?"Hazır":skipped.ContainsKey(item.id)?"İncele":"Eksik");
+ }
+ var dict=new DataTable();dict.Columns.Add("İngilizce tam metin veya Türkçe terim");dict.Columns.Add("Tercih edilen Türkçe");
+ foreach(var p in prefs.terms)dict.Rows.Add(p.Key,p.Value);
+ using(var win=new Form{Text="Puffy    /    "+title.Text,BackColor=ink,Font=Font,StartPosition=FormStartPosition.CenterParent,ClientSize=new Size(960,580),MinimumSize=new Size(800,480)}){
+ var tabs=new TabControl{Dock=DockStyle.Fill};
+ var find=new TextBox{Width=245};var filter=new ComboBox{Width=120,DropDownStyle=ComboBoxStyle.DropDownList};
+ filter.Items.AddRange(new[]{"Tümü","İncele","Eksik","Hazır"});filter.SelectedIndex=0;
+ var top=new FlowLayoutPanel{Dock=DockStyle.Top,Height=44,Padding=new Padding(6)};
+ top.Controls.AddRange(new Control[]{new Label{Text="Ara",Width=40,ForeColor=mint},find,filter});
+ var bottom=new FlowLayoutPanel{Dock=DockStyle.Bottom,Height=56,Padding=new Padding(6)};
+ var save=new Button{Text="Kaydet ve uygula",Width=180,Height=36,BackColor=mint,FlatStyle=FlatStyle.Flat};
+ var help=new Label{Width=570,Height=44,ForeColor=dim};
+ bottom.Controls.AddRange(new Control[]{save,help});
+ win.Controls.Add(tabs);win.Controls.Add(top);win.Controls.Add(bottom);
+ Func<DataTable,string,DataGridView> grid=(data,name)=>{
+ var page=new TabPage(name);tabs.TabPages.Add(page);
+ var g=new DataGridView{Dock=DockStyle.Fill,DataSource=data,BackgroundColor=slate,AutoSizeColumnsMode=DataGridViewAutoSizeColumnsMode.Fill,AllowUserToAddRows=data==dict,AllowUserToDeleteRows=data==dict,RowHeadersWidth=34};
+ g.DefaultCellStyle.WrapMode=DataGridViewTriState.True;g.RowTemplate.Height=68;g.DefaultCellStyle.SelectionBackColor=Color.FromArgb(79,66,127);
+ page.Controls.Add(g);return g;};
+ var a=grid(t,"Çeviriler");var b=grid(dict,"Oyun sözlüğü");
+ Action apply=()=>{
+ bool main=tabs.SelectedIndex==0;top.Visible=main;
+ help.Text=main?"Düzeltmem sütununa yaz. Etiketleri koru. Düzeltmeyi silersen önceki çeviriye dönersin.":"Büyük ve küçük harfler önemlidir. Türkçe terimler tam sözcük olarak değişir. Satırı seçip Delete ile silebilirsin.";
+ var q=Regex.Replace(find.Text,@"[\[\]*%']",m=>m.Value=="'"?"''":"["+m.Value+"]");
+ t.DefaultView.RowFilter="([İngilizce] LIKE '%"+q+"%' OR [Mevcut çeviri] LIKE '%"+q+"%' OR [Düzeltmem] LIKE '%"+q+"%')"+(filter.SelectedIndex>0?" AND Durum='"+filter.Text+"'":"");};
+ find.TextChanged+=(s,e)=>apply();filter.SelectedIndexChanged+=(s,e)=>apply();tabs.SelectedIndexChanged+=(s,e)=>apply();
+ win.Shown+=(s,e)=>{a.Columns[0].Visible=false;foreach(DataGridViewColumn col in a.Columns)col.ReadOnly=col.Index!=3;a.Columns[4].FillWeight=36;a.Columns[3].DefaultCellStyle.BackColor=Color.Lavender;apply();};
+ save.Click+=(s,e)=>{
+ try{
+ a.EndEdit();b.EndEdit();win.BindingContext[t].EndCurrentEdit();win.BindingContext[dict].EndCurrentEdit();
+ var next=new Prefs();
+ foreach(DataRow r in t.Rows){var v=r[3].ToString().Replace("\r\n","\n");if(!String.IsNullOrWhiteSpace(v))next.edits.Add((string)r[0],v);}
+ foreach(DataRow r in dict.Rows){if(r.RowState==DataRowState.Deleted)continue;
+ string k=r[0].ToString().Trim(),v=r[1].ToString().Trim();if(k==""&&v=="")continue;
+ if(k==""||v==""||next.terms.ContainsKey(k)||k==v)throw new Exception("Eksik, aynı veya tekrarlanan terim var.");
+ next.terms.Add(k,v);}
+ File.WriteAllText(P("taslak.json"),js.Serialize(next));win.DialogResult=DialogResult.OK;
+ }catch(Exception ex){MessageBox.Show(win,ex.Message);}
+ };
+ if(win.ShowDialog(this)==DialogResult.OK)run("edit",null);
+ }}
+}

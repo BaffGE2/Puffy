@@ -1,0 +1,105 @@
+Back|Geri
+History|Geçmiş
+Skip|Atla
+Auto|Oto
+Save|Kaydet
+Q.Save|H. Kaydet
+Q.Load|H. Yükle
+Opts|Ayarlar
+DEBUG MODE|HATA AYIKLAMA
+END REPLAY|TEKRARI BİTİR
+MAIN MENU|ANA MENÜ
+NEW GAME|YENİ OYUN
+SAVE GAME|KAYDET
+LOAD GAME|YÜKLE
+ACHIEVEMENTS|BAŞARIMLAR
+MEMORIES|ANILAR
+OPTIONS|AYARLAR
+HISTORY|GEÇMİŞ
+CREDITS|EMEĞİ GEÇENLER
+QUIT|ÇIKIŞ
+Enter Save Name:|Kayıt adını girin:
+Save Game|Kaydet
+Load Game|Yükle
+Automatic saves|Otomatik kayıtlar
+Quick saves|Hızlı kayıtlar
+empty slot|boş yuva
+Options|Ayarlar
+Display|Görüntü
+Window|Pencere
+Fullscreen|Tam ekran
+Rollback Side|Geri alma tarafı
+Disable|Kapalı
+Left|Sol
+Right|Sağ
+Unseen Text|Okunmamış metin
+After Choices|Seçimlerden sonra
+Transitions|Geçişler
+Progress Bar|İlerleme çubuğu
+Visible|Göster
+Hidden|Gizle
+Walkthrough|Rehber
+Text Box |Metin kutusu
+Text Box|Metin kutusu
+Dialogue box opacity|Diyalog kutusu opaklığı
+Text Speed|Metin hızı
+Auto-Forward Time|Otomatik ilerleme süresi
+Sound|Ses
+Music Volume|Müzik sesi
+Sound Volume|Efekt sesi
+Test|Dene
+Mute All|Tüm sesleri kapat
+Animation transitions|Animasyon geçişleri
+Enable|Açık
+In case you're experiencing memory leak problems please disable the animation transitions!|Bellek sorunu yaşıyorsanız animasyon geçişlerini kapatın!
+Help|Yardım
+Keyboard|Klavye
+Mouse|Fare
+Advances dialogue and activates the interface.|Diyaloğu ilerletir ve seçili öğeyi etkinleştirir.
+Space|Boşluk
+Advances dialogue without selecting choices.|Seçim yapmadan diyaloğu ilerletir.
+Arrow Keys|Yön tuşları
+Navigate the interface.|Arayüzde gezinir.
+Accesses the game menu.|Oyun menüsünü açar.
+Skips dialogue while held down.|Basılı tutulduğunda diyalogları atlar.
+Toggles dialogue skipping.|Diyalog atlamayı açar veya kapatır.
+Rolls back to earlier dialogue.|Önceki diyaloğa döner.
+Rolls forward to later dialogue.|Sonraki diyaloğa geçer.
+Hides the user interface.|Arayüzü gizler.
+Takes a screenshot.|Ekran görüntüsü alır.
+Toggles assistive |Sesli okumayı
+self-voicing| açar veya kapatır
+Left Click|Sol tık
+Middle Click|Orta tık
+Right Click|Sağ tık
+Mouse Wheel Up|Tekerlek yukarı
+Click Rollback Side|Geri alma tarafına tıkla
+Mouse Wheel Down|Tekerlek aşağı
+Calibrate|Kalibre et
+The dialogue history is empty.|Henüz diyalog geçmişi yok.
+Yes|Evet
+No|Hayır
+Skipping|Atlanıyor
+Menu|Menü
+>>Enter<<|>>Onayla<<
+Are you sure you want to quit?|Çıkmak istediğine emin misin?
+Are you sure you want to return to the main menu?|Ana menüye dönmek istediğine emin misin?
+Are you sure you want to delete this save?|Bu kaydı silmek istediğine emin misin?
+Are you sure you want to overwrite your save?|Bu kaydın üzerine yazmak istediğine emin misin?
+Are you sure?|Emin misin?
+This game contains sexual images and language not suitable for minors.|Bu oyun, reşit olmayanlara uygun olmayan cinsel görüntüler ve ifadeler içerir.
+All the characters in the game are fictional and over the legal age of 18 years old.|Oyundaki tüm karakterler kurgusaldır ve 18 yaşından büyüktür.
+Are you 18 years old or older?|18 yaşında veya daha büyük müsün?
+You have unlocked a new memory|Yeni bir anının kilidini açtın.
+You have unlocked a new image|Yeni bir görselin kilidini açtın.
+You have unlocked the images of the previous episodes.|Önceki bölümlerin görsellerini açtın.
+Darlene's path has been closed!|Darlene’in hikâye yolu kapandı!
+Sheila's path has been closed!|Sheila’nın hikâye yolu kapandı!
+Katrina's path has been closed!|Katrina’nın hikâye yolu kapandı!
+Relationship break with Emma!|Emma ile ilişkiye ara verdiniz!
+Lisa's path has been reopened!|Lisa’nın hikâye yolu yeniden açıldı!
+Lauren's path has been reopened!|Lauren’ın hikâye yolu yeniden açıldı!
+Lisa and Lauren's path have been closed!|Lisa ve Lauren’ın hikâye yolları kapandı!
+Beatrice's path has been closed!|Beatrice’in hikâye yolu kapandı!
+Achievements|Başarımlar
+Memories|Anılar

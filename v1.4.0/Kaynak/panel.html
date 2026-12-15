@@ -1,0 +1,34 @@
+<!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Puffy · Çeviri merkezi</title>
+<style>
+*{box-sizing:border-box}body{margin:32px auto;padding:0 22px;max-width:1100px;background:#101724;color:#eef4ff;font:16px/1.5 "Segoe UI",sans-serif}h1{margin:5px 0;font-size:32px}small,b{color:#70dfca}#cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin:25px 0}article,section{background:#192537;border-radius:12px;padding:16px}progress{width:100%;accent-color:#52cfb7}p{color:#bdcbe2}button,select,input,textarea{background:#101724;border:1px solid #455976;color:inherit;padding:10px;border-radius:7px;font:inherit}button{cursor:pointer;background:#78e3cc;color:#122133;font-weight:600}textarea{display:block;width:100%;min-height:110px}section{margin:14px 0;white-space:pre-wrap}nav{display:flex;gap:10px;flex-wrap:wrap;align-items:center}footer{position:sticky;bottom:0;padding:15px;background:#101724}</style>
+<small>PUFFY  /  ÇEVİRİ</small><h1>Çeviri merkezi</h1><div id="summary"></div><div id="cards"></div>
+<p>Listede her eksik metin bir kez görünür. Köşeli ve süslü parantezleri koru. Çevirileri indirip aynı oyunun ekranındaki “İçe aktar” düğmesiyle yükle. Taslaklar sayfa kapanınca silinir.</p>
+<nav><select id="episode"><option value="">Tüm bölümler</option></select><input id="search" placeholder="Kaynak metinde ara"><button id="prev">Geri</button><span id="page"></span><button id="next">İleri</button></nav><main id="items"></main><footer><button id="out">Çevirileri indir</button> <span id="count"></span></footer>
+<script>
+const {report:r,todo}=/*DATA*/
+const $=id=>document.getElementById(id),draft={},size=20
+$('summary').textContent=r.unique+' benzersiz çeviri · '+r.left+' eksik metin · '+(r.notifications-r.missing.length)+'/'+r.notifications+' bildirim'
+for(const [i,s] of r.stats.entries()){
+ const label=/^story\/episode\d+/.test(s.file)?'Bölüm '+s.file.match(/\d+/)[0]:'Dosya '+(i+1)
+ $('episode').add(new Option(label+' · '+s.file,s.file))
+ $('cards').innerHTML+='<article><b>'+label+'</b><br>'+s.done+' / '+s.total+'<progress value="'+s.done+'" max="'+s.total+'"></progress></article>'
+}
+let page=0
+function render(){
+ const list=todo.filter(x=>(!$('episode').value||x.file===$('episode').value)&&x.src.toLowerCase().includes($('search').value.toLowerCase()))
+ const max=Math.max(1,Math.ceil(list.length/size))
+ page=Math.max(0,Math.min(max-1,page))
+ $('page').textContent=(page+1)+' / '+max+' · '+list.length+' metin'
+ $('items').replaceChildren()
+ for(const x of list.slice(page*size,page*size+size)){
+ const box=document.createElement('section'),title=document.createElement('b'),area=document.createElement('textarea')
+ title.textContent=x.file+' · '+x.line+' · '+x.who
+ area.placeholder='Türkçe karşılık';area.value=draft[x.id]||''
+ area.oninput=()=>{if(area.value.trim())draft[x.id]=area.value;else delete draft[x.id];$('count').textContent=Object.keys(draft).length+' taslak'}
+ box.append(title,'\n'+x.src+'\n',area);$('items').append(box)
+ }}
+$('search').oninput=$('episode').onchange=()=>{page=0;render()}
+$('prev').onclick=()=>{page--;render()};$('next').onclick=()=>{page++;render()}
+$('out').onclick=()=>{if(!Object.keys(draft).length)return;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(draft,null,2)],{type:'application/json'}));a.download='yeni.json';a.click()}
+render()
+</script></html>
