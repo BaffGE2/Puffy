@@ -10,7 +10,7 @@ using System.Collections.Generic;
 using System.Security.Cryptography;
 using System.Linq;
 
-[assembly:System.Reflection.AssemblyVersion("2.5.0.0")]
+[assembly:System.Reflection.AssemblyVersion("2.6.0.0")]
 partial class Opus : Form {
  static readonly string home=AppDomain.CurrentDomain.BaseDirectory;
  static string H(string f){return Path.Combine(home,f);}
@@ -36,7 +36,7 @@ partial class Opus : Form {
  string target{get{return targets[Math.Max(0,targetBox.SelectedIndex)];}}
  ComboBox languages=new ComboBox();
  void language(){
- Text="Puffy 2.5.0   •   "+T("Oyun çevirisi");
+ Text="Puffy 2.6.0   •   "+T("Oyun çevirisi");
  foreach(Control c in Controls)if(c.Tag is string)c.Text=T((string)c.Tag);
  enabled();
  session.Text="";
@@ -46,7 +46,7 @@ partial class Opus : Form {
  async Task checkUpdate(){
  try{
  var name=await Task.Run(()=>{
- var pi=new ProcessStartInfo(H("Motor\\node.exe"),"\""+H("Kaynak/surum.cjs")+"\" 2.5.0"){UseShellExecute=false,CreateNoWindow=true,RedirectStandardOutput=true};
+ var pi=new ProcessStartInfo(H("Motor\\node.exe"),"\""+H("Kaynak/surum.cjs")+"\" 2.6.0"){UseShellExecute=false,CreateNoWindow=true,RedirectStandardOutput=true};
  using(var proc=Process.Start(pi)){return proc.StandardOutput.ReadToEnd().Trim();}
  });
  if(IsDisposed||!System.Text.RegularExpressions.Regex.IsMatch(name,@"^Puffy-Kurulum-\d+\.\d+\.\d+\.exe$"))return;
@@ -70,16 +70,18 @@ partial class Opus : Form {
  run(sample.Checked?"batchSample":"batch",codes);
  }
  }}
- async void assist(bool ai){
+ async void assist(bool ai,bool scan=false,bool lite=false){
  if(busy)return;
  busy=true;enabled();status.Text=ai?"Puffy AI …":"Puffy Archive …";
  string result="";
  try{
- var pi=new ProcessStartInfo(H("Motor/node.exe"),"\""+H(ai?"Kaynak/hibrit.cjs":"Kaynak/arsiv.cjs")+"\""){WorkingDirectory=folder,UseShellExecute=false,CreateNoWindow=true,RedirectStandardOutput=true,StandardOutputEncoding=Encoding.UTF8};
+ var pi=new ProcessStartInfo(H("Motor/node.exe"),"\""+H(scan?"Kaynak/karakter.cjs":ai?"Kaynak/hibrit.cjs":"Kaynak/arsiv.cjs")+"\""){WorkingDirectory=folder,UseShellExecute=false,CreateNoWindow=true,RedirectStandardOutput=true,StandardOutputEncoding=Encoding.UTF8};
  pi.EnvironmentVariables["PUFFY_TARGET"]=target;
+ if(lite)pi.EnvironmentVariables["PUFFY_LITE"]="1";
  result=await Task.Run(()=>{using(var proc=Process.Start(pi)){var msg=proc.StandardOutput.ReadToEnd().Trim();proc.WaitForExit();if(proc.ExitCode!=0)throw new Exception(msg);return msg;}});
  }catch(Exception ex){status.Text=ex.Message;return;}finally{busy=false;enabled();}
- if(ai){status.Text="Puffy AI  +"+result;if(result!="0")openEditor(false,true);}
+ if(scan){openEditor(false,false,true);return;}
+ if(ai){status.Text="Puffy AI  +"+result;if(result!="0")openEditor(false,true);else status.Text=F("Bu turda yeni öneri yok. Hitap ve anlam taramasına bakabilirsin.","No new suggestions. Try the tone scan.","Keine neuen Vorschläge. Anrede prüfen.","Aucune nouvelle suggestion. Vérifier le registre.","Новых подсказок нет. Проверь обращения.");}
  else if(Path.GetFileName(result)==result&&result.EndsWith(".puffypack")&&File.Exists(P(result)))run("import",P(result));
  }
  void menu(){
@@ -89,6 +91,9 @@ partial class Opus : Form {
  if(meta!=null&&meta.lines>0)m.Items.Add(T("Yedekler"),null,(o,e)=>run("backup",null));
  if(target!="en"&&meta!=null&&meta.lines>0&&String.IsNullOrEmpty(meta.lang)){
  m.Items.Add(T("Yedeği geri yükle"),null,(o,e)=>restore());
+ m.Items.Add(voiceTitle(),null,(o,e)=>voiceSettings());
+ m.Items.Add(F("Hitap ve anlam taraması","Scan tone and meaning","Anrede und Sinn prüfen","Vérifier le registre et le sens","Проверить обращение и смысл"),null,(o,e)=>assist(true,true));
+ m.Items.Add(F("Hızlı öneriler • modelsiz","Quick suggestions • no model","Schnellvorschläge ohne Modell","Suggestions sans modèle","Подсказки без модели"),null,(o,e)=>assist(true,false,true));
  m.Items.Add(F("Yerel yapay zekâ önerileri (10)","Local AI suggestions (10)","Lokale KI-Vorschläge (10)","Suggestions IA locales (10)","Локальные подсказки ИИ (10)"),null,(o,e)=>assist(true));
  if(File.Exists(H("Veri/arsiv.json")))m.Items.Add(F("İmzalı arşivden al","Get signed pack","Signiertes Paket laden","Télécharger le pack signé","Получить подписанный пакет"),null,(o,e)=>assist(false));
  m.Items.Add(T("10 satır dene"),null,(o,e)=>run("sample",null));
@@ -298,7 +303,7 @@ partial class Opus : Form {
  ClientSize=new Size(976,620);BackColor=ink;ForeColor=Color.White;DoubleBuffered=true;
  Font=new Font("Segoe UI",10);StartPosition=FormStartPosition.CenterScreen;FormBorderStyle=FormBorderStyle.FixedSingle;MaximizeBox=false;
  L("Puffy",93,34,106,48,20,Color.White,true);
- L("2.5.0",184,49,64,26,9,mint,true);
+ L("2.6.0",184,49,64,26,9,mint,true);
  L("OYUNLARIM",35,107,205,25,9,dim,true);
  list.SetBounds(27,142,220,299);list.BorderStyle=BorderStyle.None;list.Font=new Font("Segoe UI",10);list.BackColor=Color.FromArgb(20,28,42);list.ForeColor=Color.White;list.DrawMode=DrawMode.OwnerDrawFixed;list.ItemHeight=53;
  list.DrawItem+=(o,e)=>{if(e.Index<0)return;var g=e.Graphics;g.SmoothingMode=System.Drawing.Drawing2D.SmoothingMode.AntiAlias;bool selected=list.SelectedIndex==e.Index;

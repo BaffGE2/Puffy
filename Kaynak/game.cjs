@@ -31,11 +31,13 @@ for(const [name,s] of files){
  }
  if(special&&!/^story\/episode\d+\.rpy$/.test(name))continue
  if(!special&&/(^|\/)(?:options|gui|screens|styles|definitions)\.rpy$/i.test(name))continue
- let inStory=special
+ let inStory=special,scene=0,branch=0,previousIndent=null
  const lines=s.split(/\r?\n/)
  counts[name]=0
  for(let j=0;j<lines.length;j++){
  let line=lines[j]
+ if(/^\s*(?:label|scene|jump|return|call)\b/.test(line)){scene=j+1;branch=0;previousIndent=null}
+ if(/^\s*(?:menu|if|elif|else|while)\b.*:\s*(?:#.*)?$/.test(line))branch=j+1
  if(!special){
  line=line.replace(/^(\s*)(?:(\w+)(?:\s+\w+)*\s+)?'((?:\\.|[^'\\])*)'(\s*(?:if [^:]+)?(?:\:|with \w+)?\s*(?:#.*)?)$/,(_,pad,w,t,tail)=>pad+(w?w+' ':'')+'"'+t.replace(/(?<!\\)"/g,'\\"')+'"'+tail)
  line=line.replace(/^(\s*\w+)(?:\s+[@\w]+)+\s+(".*")(\s*(?:with \w+)?\s*)$/,'$1 $2$3').replace(/"\s+with\s+\w+\s*$/,'"')
@@ -49,7 +51,10 @@ for(const [name,s] of files){
  if(!m||/^(play|scene|show|voice|image|text|hide|pause|call|jump|return|stop|with|queue)$/.test(m[1]))continue
  const src=m[2].replace(/\\(["'\\n])/g,(_,x)=>x==='n'?'\n':x).replace(/ +/g,' ')
  if(!special&&!/[A-Za-z]/.test(src.replace(/\{[^}]+\}|\[[^\]]+\]/g,'')))continue
- rows.push({file:name,line:j+1,who:m[1]|| (m[3]?'menu':'narrator'),id:id(src),src})
+ const indent=line.length-line.trimStart().length
+ if(m[3]||previousIndent!==null&&indent!==previousIndent)branch=j+1
+ previousIndent=indent
+ rows.push({file:name,line:j+1,scene,branch,who:m[1]|| (m[3]?'menu':'narrator'),id:id(src),src})
  counts[name]++
  }
 }

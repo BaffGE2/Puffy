@@ -1,10 +1,10 @@
-# Puffy 2.5.0
+# Puffy 2.6.0
 
 Windows için Ren’Py oyun çeviri ve düzeltme aracı. Bu depo kaynak kodunu içerir. Oyunlar, kullanıcı profilleri, bağlantı anahtarları, Node.js ve kurulum dosyaları depoya dahil değildir.
 
 ## Hızlı başlangıç
 
-1. Puffy’yi kapatıp **Puffy-Kurulum-2.5.0.exe** dosyasını çalıştır. Güncelleme için mevcut Puffy klasörünü seç. Varsayılan konum Windows masaüstündeki Puffy klasörüdür.
+1. Puffy’yi kapatıp **Puffy-Kurulum-2.6.0.exe** dosyasını çalıştır. Güncelleme için mevcut Puffy klasörünü seç. Varsayılan konum Windows masaüstündeki Puffy klasörüdür.
 2. **Kurulum dosyasını Puffy klasöründe sakla** seçeneği açıksa kurucu da aynı klasöre kopyalanır. Eski sürümlerin kurucuları ve Veri klasörü korunur.
 3. **Steam’i tara** veya **Oyun ekle** ile oyunun kendi .exe dosyasını seç.
 4. Üstteki arayüz dili menüleri değiştirir. Alttaki oyun dili çevrilecek hedefi seçer. İngilizce seçeneği orijinal oyunu açar.
@@ -73,6 +73,7 @@ Kaynak klasöründeki şablonları kişisel bilgilerle değiştirme. Paketleme a
 
 | Sürüm | Değişiklik |
 |---|---|
+| 2.6.0 | Karakter ve muhatap profilleri, sahne sınırları, dört dilde hitap taraması, modelsiz öneriler |
 | 2.5.0 | İsteğe bağlı yerel öneriler, hitap sınıflandırıcısı, imzalı yerel arşiv denemesi |
 | 2.4.0 | Çoklu dil sırası, deneme ve tam çeviri, Rusça değişken koruması, Türkçe konuşma düzeltmeleri |
 | 2.3.1 | Çevrimdışı test paketi paylaşımı, biçim düzeltmeleri ve güvenli birleştirme testleri |
@@ -84,16 +85,30 @@ Kaynak klasöründeki şablonları kişisel bilgilerle değiştirme. Paketleme a
 | 2.0.0 | Google ayarları, kurulum ve geri yükleme |
 | 1.4.0 | Yerel yedek, kota yönetimi ve güncelleme kontrolü |
 
-## 2.5 • Yerel öneriler ve yol haritası
+## 2.6 • Karakter ve hitap
+
+1. Oyunu ve hedef dili seç. **Diğer işlemler → Hitap ve anlam taraması** ile yerel inceleme yap. Uyarılar hataya işaret edebilir. Yazıyla verilen sayılar ayrıca gösterilir. Editörün altındaki soru işareti muhatabın tahmin edildiğini belirtir.
+2. **Diğer işlemler → Karakter ve hitap** bölümünde konuşmacı seç. Muhatabı boş bırakırsan genel bir kural tanımlarsın. Bir muhatap seçersen kural yalnızca o muhatabın tahmin edildiği satırlarda uygulanır. “Otomatik” ile açık hitap ipuçları ve yakın geçmişteki iki tutarlı kullanıcı düzeltmesi değerlendirilir. “Samimi” veya “Resmî” seçimi önceliklidir.
+3. Üslup notu örneği olarak “Kısa konuşur, hafif alaycıdır” yazabilirsin. Notu yerel dil modeli kullanır. İlişkinin değiştiği sahneler için dosya ve ilk/son satır ekle. 0 değeri açık sınırdır. Muhataba özgü kurallar önce, ardından dosyaya özgü ve başlangıç satırı daha geç olan kurallar değerlendirilir. **Kaydet ve tara** profili saklar ve inceleme listesini açar. Bu işlem oyun metnini değiştirmez.
+4. **Hızlı öneriler • modelsiz** sözlük ve seçim kurallarıyla çalışır. 16 kısa İngilizce soru için dil ve hitap uyarlamaları içerir. Cinsiyet bilgisi gerektiren bazı karşılıklar atlanır. **Yerel yapay zekâ önerileri (10)** ek olarak Qwen3 8B kullanabilir. Model dosyaları yoksa hızlı yöntem kullanılır. Ücretli API gerekmez. Yalnızca öneri üretir. Sonucu kullanıcı onaylar.
+5. Aynı İngilizce repliği birden fazla yerde değiştirebilecek öneriler otomatik sıradan çıkarılır. Düzeltme, profil ya da katalog değişirse önceki önerilerin görünmesi engellenir. Yeniden tarama yapabilirsin. Sahne sınırları yeni taramada kaynak betikten okunur. Tüm dallar ve dinamik yönlendirmeler çözülemez.
+
+### 15 Aralık 2026 test notu
+
+- No More Money profilinin ayrı kopyasında 5.971 satır ve 5.614 benzersiz metin tarandı. 631 satırda olası muhatap bulundu. Bu sayı tahminlerin doğruluğunu ölçmez.
+- 37 benzersiz metin incelenmek üzere işaretlendi. 38 satırdaki uyarının 14'ü yazıyla sayı, 20'si sayı veya biçim, 4'ü menü hitabıydı. Hızlı yöntem dört Türkçe öneri üretti.
+- Model ağırlıklarına ince ayar yapılmadı. İnternet arşivi kapalı. Testlerde oyun metinleri ve kullanıcı verileri depoya eklenmedi.
+
+## Yerel öneriler ve yol haritası
 
 1. Normal çeviriyi hazırla. İngilizce kaynak dilidir. Türkçe, Almanca, Fransızca ve Rusça hedeflerinde ek menüden **Yerel yapay zekâ önerileri (10)** seç. Bu deneysel işlem ilk çeviriyi değiştirmez. En fazla 10 eksik veya şüpheli satırı inceler. Önce yerel sözlük, sonra gerekirse model çalışır. Tekrarlanan kimlikler ve kayıtlı kullanıcı düzeltmeleri atlanır.
-2. Editörde **Puffy AI** filtresini seç. Öneriye çift tıklamak boş düzeltme hücresine kopyalar. Anlamı kontrol et, ardından normal kaydet ve uygula işlemini kullan. Sıfır yeni öneri çıkabilir. Aynı taslaklar ve biçim denetimini geçemeyen yanıtlar gösterilmez. Profilde ai-seen.json kontrol sırasını, ai-oneri.json önerileri tutar. Baştan denemek için uygulama kapalıyken bu iki dosyayı profil dışına taşı.
+2. Editörde **Puffy AI** filtresini seç. Öneriye çift tıklamak boş düzeltme hücresine kopyalar. Anlamı kontrol et, ardından normal kaydet ve uygula işlemini kullan. Sıfır yeni öneri çıkabilir. Aynı taslaklar ve biçim denetimini geçemeyen yanıtlar gösterilmez. Profilde ai-status.json son işlem bilgisini, ai-seen.json kontrol sırasını, ai-oneri.json önerileri tutar. Baştan denemek için uygulama kapalıyken bu iki dosyayı profil dışına taşı.
 3. Model ayrı ve isteğe bağlıdır. Bu geliştirme bilgisayarında C:\workspace\PuffyAI altında 8.gguf (Qwen3-8B-Q4_K_M) ve runtime\llama-server.exe (llama.cpp b13335 Windows Vulkan x64 ve beraberindeki DLL dosyaları) kullanılır. Başka bir güvenilir klasör için PUFFY_AI_HOME ayarlanabilir. Kurulum dosyası bu büyük dosyaları taşımaz. Standart çeviri ve paket içe aktarma yerel model gerektirmez.
 4. Hitap sınıflandırıcısı her çalıştırmada 24 özgün İngilizce örnekle eğitilir. Profilde ai-hitap.json ağırlıkları tutulur. Model yakın replikleri ve aynı konuşmacının önceki düzeltmelerinden en fazla ikisini görür. Aynı dosyada yakınlık, hikâye dalını ya da muhatabı kesin olarak belirleyemez. Qwen ağırlıkları değiştirilmedi. Oyun metinleri eğitim derlemine eklenmedi.
 5. İmzalı test yalnızca 127.0.0.1 kabul eder. Motor\node.exe Kaynak\HibritTest.cjs geçici anahtarla yerel örneği çalıştırır. Özel Ed25519 PEM anahtarını depo ve sunucu dışında tut. Motor\node.exe Kaynak\arsiv.cjs sign ANAHTAR.pem YENI_KLASOR DEMO.puffypack ile 30 günlük dizin üret. Yalnızca çıktı klasörünü yerel HTTP üzerinden sun. Veri\arsiv.json dosyasındaki base alanına sonu / ile biten yerel adresi, publicKey alanına güvenilir SPKI PEM açık anahtarını koy. İmzalı arşivden al menüsü doğrulanmış paketi standart içe aktarmaya gönderir. Eşleşme satır kimlikleri ve hedef dile dayanır. İmza dil kalitesi ya da yayın hakkı garantisi vermez.
 
 ### Sonraki aşamalar
 
-- 2.6 için bağımsız Türkçe ve diğer dil test setleri, dallara göre karakter ilişkileri, yanlış anlam ve kişi değişimi denetimi. Motor\node.exe Kaynak\karsilastir.cjs özgün kısa örnekleri 4B ve 8B üzerinde karşılaştırır. Biçim puanından ayrı olarak insan değerlendirmesi gerekir.
+- 2.7 için bağımsız Türkçe ve diğer dil test setleri, dallara göre karakter ilişkileri, yanlış anlam ve kişi değişimi denetimi. Motor\node.exe Kaynak\karsilastir.cjs özgün kısa örnekleri 4B ve 8B üzerinde karşılaştırır. Biçim puanından ayrı olarak insan değerlendirmesi gerekir.
 - Eğitim için izinli, gözden geçirilmiş paralel replikler topla. Oyunlara göre eğitim ve test kümelerini ayır. Mevcut çeviriye karşı kör değerlendirmede iyileşme görülürse ince ayarı dağıtıma al.
 - Çevrimiçi arşiv için ayrıca yayın onayı, dağıtım izni, HTTPS barındırma, anahtar yenileme ve geri çekme süreci gerekir. Bu sürüm dış sunuculara arşiv isteği göndermez.

@@ -9,7 +9,7 @@ async function translate(folder,source,target,limit=0,request=api){
  const cache=fs.existsSync(file)?JSON.parse(fs.readFileSync(file,'utf8')):{}
  const results=[],queue=[],seen=new Set()
  for(const [i,r] of rows.entries()){
- const near=[rows[i-1],rows[i+1]].map(x=>x&&x.file===r.file?[x.who,x.src]:null)
+ const near=[rows[i-1],rows[i+1]].map(x=>x&&x.file===r.file&&x.scene===r.scene&&x.branch===r.branch&&(x.line==null&&r.line==null||Math.abs(x.line-r.line)<45)?[x.who,x.src]:null)
  const draft=source==='en'&&target==='tr'?r.tr||'':''
  const item={speaker:r.who,text:r.src,near,draft}
  const key=hash([source,target,item])

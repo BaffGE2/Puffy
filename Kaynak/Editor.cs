@@ -30,27 +30,33 @@ partial class Opus {
  }catch(Exception ex){status.Text=ex.Message;return;}finally{loading=busy=false;enabled();}
  if(games.Count>0)list.SelectedIndex=Math.Max(0,games.IndexOf(prev));else{exe=null;meta=null;enabled();status.Text=T("Ren’Py oyunu bulunamadı. Oyun ekle ile seçebilirsin.");}}
  class SmoothGrid:DataGridView{public SmoothGrid(){DoubleBuffered=true;}}
- class Row {public string who{get;set;} public string file{get;set;} public int line{get;set;} public string flag{get;set;} public string src{get;set;}public string tr{get;set;}public string id{get;set;}}
+ class Row {public int scene{get;set;} public int branch{get;set;} public string who{get;set;} public string file{get;set;} public int line{get;set;} public string flag{get;set;} public string src{get;set;}public string tr{get;set;}public string id{get;set;}}
  class Prefs {public Dictionary<string,string> edits=new Dictionary<string,string>();public Dictionary<string,string> terms=new Dictionary<string,string>();}
  void editor(){openEditor(false);}
- async void openEditor(bool flagged,bool aiOnly=false){
+ async void openEditor(bool flagged,bool aiOnly=false,bool voiceOnly=false){
  busy=true;enabled();status.Text=T("Kaynaklar taranıyor…");
+ VoiceAnalysis analysis=new VoiceAnalysis();VoiceStatus aiState=null;
  Dictionary<string,string> suggestions=null;
  Row[] all=null; Dictionary<string,int[]> places=null;
  DataTable t=null,dict=null;
  try{await System.Threading.Tasks.Task.Run(()=>{
  
  var prefs=File.Exists(P("duzen.json"))?js.Deserialize<Prefs>(File.ReadAllText(P("duzen.json"))):new Prefs();
- suggestions=File.Exists(P("ai-oneri.json"))?js.Deserialize<Dictionary<string,string>>(File.ReadAllText(P("ai-oneri.json"))):new Dictionary<string,string>();
+ var fingerprint=voiceStamp();
+ if(File.Exists(P("ai-status.json")))aiState=js.Deserialize<VoiceStatus>(File.ReadAllText(P("ai-status.json")));
+ if(File.Exists(P("ai-analiz.json")))analysis=js.Deserialize<VoiceAnalysis>(File.ReadAllText(P("ai-analiz.json")));
+ if(analysis.stamp!=fingerprint)analysis=new VoiceAnalysis();
+ if(aiState!=null&&aiState.stamp!=fingerprint)aiState=null;
+ suggestions=aiState!=null&&File.Exists(P("ai-oneri.json"))?js.Deserialize<Dictionary<string,string>>(File.ReadAllText(P("ai-oneri.json"))):new Dictionary<string,string>();
  var skipped=File.Exists(P("inceleme.json"))?js.Deserialize<Dictionary<string,object>>(File.ReadAllText(P("inceleme.json"))):new Dictionary<string,object>();
- t=new DataTable();foreach(var k in new[]{"ID","İngilizce","Mevcut çeviri","Düzeltmem","Durum","Puffy AI"})t.Columns.Add(k);
+ t=new DataTable();foreach(var k in new[]{"ID","İngilizce","Mevcut çeviri","Düzeltmem","Durum","Puffy AI","QA"})t.Columns.Add(k);
  all=js.Deserialize<Row[]>(File.ReadAllText(P("katalog.json")));
  places=Enumerable.Range(0,all.Length).GroupBy(i=>all[i].id).ToDictionary(g=>g.Key,g=>g.ToArray());
  foreach(var group in places.Values){
  var item=all[group[0]];
  string v;prefs.edits.TryGetValue(item.id,out v);
  string ai;suggestions.TryGetValue(item.id,out ai);
- t.Rows.Add(item.id,item.src,item.tr,v,item.flag=="language"?T("Dil kontrolü"):item.flag=="context"||item.flag=="format"?T("İncele"):item.flag=="number"?T("Sayı farkı"):item.flag=="length"?T("Uzun metin"):item.tr!=""?T("Hazır"):skipped.ContainsKey(item.id)?T("İncele"):T("Eksik"),ai??"");
+ t.Rows.Add(item.id,item.src,item.tr,v,item.flag=="language"?T("Dil kontrolü"):item.flag=="context"||item.flag=="format"?T("İncele"):item.flag=="number"?T("Sayı farkı"):item.flag=="length"?T("Uzun metin"):item.tr!=""?T("Hazır"):skipped.ContainsKey(item.id)?T("İncele"):T("Eksik"),ai??"",analysis.reasons.ContainsKey(item.id)?reasonName(analysis.reasons[item.id]):"");
  }
  dict=new DataTable();dict.Columns.Add(target=="tr"?T("İngilizce tam metin veya Türkçe terim"):"English / "+targetBox.Text);dict.Columns.Add(target=="tr"?T("Tercih edilen Türkçe"):targetBox.Text);
  foreach(var p in prefs.terms)dict.Rows.Add(p.Key,p.Value);
@@ -60,7 +66,7 @@ partial class Opus {
  using(var win=new Form{Text="Puffy    /    "+title.Text,BackColor=ink,Font=Font,StartPosition=FormStartPosition.CenterParent,ClientSize=new Size(960,580),MinimumSize=new Size(920,510)}){
  var tabs=new TabControl{Dock=DockStyle.Fill};
  var find=new TextBox{Width=167};var filter=new ComboBox{Width=155,DropDownStyle=ComboBoxStyle.DropDownList};
- filter.Items.AddRange(new[]{T("Tümü"),T("İncele"),T("Eksik"),T("Hazır"),T("Sayı farkı"),T("Uzun metin"),T("Dil kontrolü"),T("Kalite kontrolü")});filter.Items.Add("Puffy AI");filter.SelectedIndex=aiOnly?8:flagged?7:0;
+ filter.Items.AddRange(new[]{T("Tümü"),T("İncele"),T("Eksik"),T("Hazır"),T("Sayı farkı"),T("Uzun metin"),T("Dil kontrolü"),T("Kalite kontrolü")});filter.Items.Add("Puffy AI");filter.Items.Add(voiceTitle());filter.SelectedIndex=voiceOnly?9:aiOnly?8:flagged?7:0;
  var top=new FlowLayoutPanel{Dock=DockStyle.Top,AutoScroll=true,WrapContents=false,Height=53,Padding=new Padding(6)};
  top.Controls.AddRange(new Control[]{new Label{Text=T("Ara"),Width=56,ForeColor=mint},find,filter});
  var bottom=new FlowLayoutPanel{Dock=DockStyle.Bottom,Height=56,Padding=new Padding(6)};
@@ -84,8 +90,11 @@ partial class Opus {
  var lines=new List<string>();
  foreach(int i in matches){
  var r=all[i];lines.Add(r.file+"   ·   "+r.line+"   ·   "+r.who+"   ("+matches.Length+"×)");
+ string[] note;
+ if(analysis.details.TryGetValue(i.ToString(),out note)&&note.Length>=6&&note[0]==r.id)
+ lines.Add("  "+r.who+(note[1]!=""?" → "+note[1]+" ?":"")+"  ·  "+toneName(note[2])+"  "+reasonName(note[4])+"  "+note[5]);
  for(int j=Math.Max(0,i-1);j<=Math.Min(i+1,all.Length-1);j++){
- var x=all[j];if(x.file!=r.file||Math.Abs(x.line-r.line)>80||x.line==0&&j!=i)continue;
+ var x=all[j];if(x.file!=r.file||x.scene!=r.scene||x.branch!=r.branch||Math.Abs(x.line-r.line)>80||x.line==0&&j!=i)continue;
  lines.Add((j==i?"▶  ":"    ")+x.who+"   "+x.src+"   →   "+x.tr);
  }}
  context.Lines=lines.ToArray();
@@ -117,8 +126,13 @@ partial class Opus {
  Action apply=()=>{
  bool main=tabs.SelectedIndex==0;top.Visible=main;
  help.Text=main?T("Düzeltmem sütununa yaz. Etiketleri koru. Düzeltmeyi silersen önceki çeviriye dönersin."):T("Büyük ve küçük harfler önemlidir. Türkçe terimler tam sözcük olarak değişir. Satırı seçip Delete ile silebilirsin.");
+ if(main&&filter.SelectedIndex==9&&analysis.summary!=null){
+ var stats=analysis.summary;
+ help.Text=voiceTitle()+"   ·   "+stats.review+" "+T("İncele")+"   ·   "+stats.inferred+" / "+stats.rows+" "+F("satırda olası muhatap","lines with a possible listener","Zeilen mit vermutetem Empfänger","lignes avec destinataire probable","строк с вероятным адресатом");
+ }
+ if(main&&filter.SelectedIndex==8&&aiState!=null)help.Text=(aiState.hasModel?"Puffy AI":"Puffy Lite")+"   ·   +"+aiState.added+" / "+aiState.processed+"   ·   "+F("Öneriye çift tıklayarak boş düzeltmeye kopyala.","Double-click to copy into an empty edit.","Doppelklick zum Kopieren.","Double-cliquer pour copier.","Двойной щелчок для копирования.");
  var q=Regex.Replace(find.Text,@"[\[\]*%']",m=>m.Value=="'"?"''":"["+m.Value+"]");
- t.DefaultView.RowFilter="([ID] LIKE '%"+q+"%' OR [İngilizce] LIKE '%"+q+"%' OR [Mevcut çeviri] LIKE '%"+q+"%' OR [Düzeltmem] LIKE '%"+q+"%')"+(filter.SelectedIndex==8?" AND [Puffy AI]<>''":filter.SelectedIndex==7?" AND Durum<>'"+T("Hazır")+"'":filter.SelectedIndex>0?" AND Durum='"+filter.Text+"'":"");pos=0;if(main)showPage();};
+ t.DefaultView.RowFilter="([ID] LIKE '%"+q+"%' OR [İngilizce] LIKE '%"+q+"%' OR [Mevcut çeviri] LIKE '%"+q+"%' OR [Düzeltmem] LIKE '%"+q+"%')"+(filter.SelectedIndex==9?" AND [QA]<>''":filter.SelectedIndex==8?" AND [Puffy AI]<>''":filter.SelectedIndex==7?" AND Durum<>'"+T("Hazır")+"'":filter.SelectedIndex>0?" AND Durum='"+filter.Text+"'":"");pos=0;if(main)showPage();};
  var delay=new Timer{Interval=320};delay.Tick+=(s,e)=>{delay.Stop();apply();};win.FormClosed+=(s,e)=>delay.Dispose();
  find.TextChanged+=(s,e)=>{delay.Stop();delay.Start();};filter.SelectedIndexChanged+=(s,e)=>apply();tabs.SelectedIndexChanged+=(s,e)=>apply();
  readReport.Click+=(s,e)=>{
@@ -145,7 +159,7 @@ partial class Opus {
  }catch(Exception){MessageBox.Show(win,F("Rapor geçersiz veya seçili oyun, dil ya da metinle eşleşmiyor.","Invalid report or game, language or source mismatch.","Ungültiger Bericht oder falsches Spiel, Sprache oder Text.","Rapport non valide ou jeu, langue ou texte différents.","Неверный отчёт или другая игра, язык или текст."));}
  }};
  a.CellDoubleClick+=(sender,args)=>{if(args.ColumnIndex!=5||args.RowIndex<0)return;var row=a.Rows[args.RowIndex];string v=Convert.ToString(row.Cells[5].Value);if(v!=""&&String.IsNullOrEmpty(Convert.ToString(row.Cells[3].Value))){row.Cells[3].Value=v;a.EndEdit();}};
- win.Shown+=(s,e)=>{foreach(DataGridViewColumn c in a.Columns)c.HeaderText=T(c.Name);a.Columns[5].Visible=suggestions.Count>0;a.Columns[5].ToolTipText=F("Çift tıkla ve boş düzeltmeye kopyala","Double-click to copy into empty edit","Doppelklick zum Kopieren","Double-cliquer pour copier","Двойной щелчок для копирования");a.Columns[0].Visible=false;foreach(DataGridViewColumn col in a.Columns)col.ReadOnly=col.Index!=3;a.Columns[4].FillWeight=54;a.Columns[3].DefaultCellStyle.BackColor=Color.Lavender;apply();};
+ win.Shown+=(s,e)=>{foreach(DataGridViewColumn c in a.Columns)c.HeaderText=T(c.Name);a.Columns[6].Visible=analysis.reasons.Count>0;a.Columns[6].HeaderText=T("İncele");a.Columns[5].Visible=suggestions.Count>0;a.Columns[5].ToolTipText=F("Çift tıkla ve boş düzeltmeye kopyala","Double-click to copy into empty edit","Doppelklick zum Kopieren","Double-cliquer pour copier","Двойной щелчок для копирования");a.Columns[0].Visible=false;foreach(DataGridViewColumn col in a.Columns)col.ReadOnly=col.Index!=3;a.Columns[4].FillWeight=54;a.Columns[3].DefaultCellStyle.BackColor=Color.Lavender;apply();};
  save.Click+=(s,e)=>{
  try{
  a.EndEdit();b.EndEdit();win.BindingContext[pageData].EndCurrentEdit();win.BindingContext[dict].EndCurrentEdit();
