@@ -1,10 +1,10 @@
-# Puffy 2.3.0
+# Puffy 2.3.1
 
 Windows için Ren’Py oyun çeviri ve düzeltme aracı. Bu depo kaynak kodunu içerir. Oyunlar, kullanıcı profilleri, bağlantı anahtarları, Node.js ve kurulum dosyaları depoya dahil değildir.
 
 ## Hızlı başlangıç
 
-1. Puffy’yi kapatıp **Puffy-Kurulum-2.3.0.exe** dosyasını çalıştır. Güncelleme için mevcut Puffy klasörünü seç. Varsayılan konum Windows masaüstündeki Puffy klasörüdür.
+1. Puffy’yi kapatıp **Puffy-Kurulum-2.3.1.exe** dosyasını çalıştır. Güncelleme için mevcut Puffy klasörünü seç. Varsayılan konum Windows masaüstündeki Puffy klasörüdür.
 2. **Kurulum dosyasını Puffy klasöründe sakla** seçeneği açıksa kurucu da aynı klasöre kopyalanır. Eski sürümlerin kurucuları ve Veri klasörü korunur.
 3. **Steam’i tara** veya **Oyun ekle** ile oyunun kendi .exe dosyasını seç.
 4. Üstteki arayüz dili menüleri değiştirir. Alttaki oyun dili çevrilecek hedefi seçer. İngilizce seçeneği orijinal oyunu açar.
@@ -12,9 +12,20 @@ Windows için Ren’Py oyun çeviri ve düzeltme aracı. Bu depo kaynak kodunu i
 6. **Çeviriyi başlat** ile devam et. Eksik metinler yapılandırdığın Google Apps Script hizmetine gönderilir. Çeviriyi duraklatıp daha sonra sürdürebilirsin. Kota dolarsa bekle.
 7. Oyun dilini gösteren oynat düğmesini kullan. Düzeltmeleri görmek için oyunu kapatıp Puffy’den yeniden başlat.
 
+## Google hesabı olmadan çevrimdışı test
+
+Bir testçi aynı oyuna ve aynı oyun sürümüne sahipse bir bağlantı anahtarı paylaşmadan test yapabilir.
+
+1. Çevirisi hazır olan bilgisayarda oyunu ve hedef dili seç. **Diğer işlemler → Test paketi oluştur** ile yeni bir .puffypack dosyası kaydet.
+2. Yalnızca paylaşma iznin olan içerikleri paylaş. Paket okunabilir çeviriler ve özel düzeltmeler içerir. Kişisel bağlantı anahtarı, oyun arşivi, kayıt dosyası ve özgün metin listesi pakete eklenmez. Dosya otomatik gönderilmez.
+3. Testçi 2.3.1 kurucusunu çalıştırır, aynı oyunu ve hedef dili seçer. **Diğer işlemler → Çeviri içe aktar** ile paketi açar. **Çeviriyi başlat** düğmesine basması gerekmez.
+4. Paket yalnızca boş satırları doldurur. Var olan yerel çeviriler ve kişisel düzenlemeler korunur. Tüm satırlar aynı olsun istenirse ayrı, boş bir kurulum klasörü kullan. Sonuçları görmek için oyunu Puffy’den yeniden başlat.
+
+Paket dili, metin kimlikleri ve dosya özeti kontrol edilir. Dosya özeti, gönderenin kimliğini doğrulamaz. Yalnızca güvenilir kişilerden gelen paketleri aç. Etiket uyumsuzluğu, eksik çeviri ve kaynakla aynı metinler aktarım dışında kalabilir. Farklı sürümler aynı metin kümesine sahipse sistem bunları ayırt edemez.
+
 ## Test ekibi için
 
-- Yalnızca kurucuyu paylaş. Kişisel Veri ve Yedek klasörlerini, oyun arşivlerini veya bağlantı anahtarlarını gönderme. Temiz kurulumda başka bir kullanıcının bağlantısı ya da tam çeviri kataloğu bulunmaz.
+- Kurucuyu ve gerekiyorsa izinli test paketini paylaş. Kişisel Veri ve Yedek klasörlerini, oyun arşivlerini veya bağlantı anahtarlarını gönderme. Temiz kurulumda başka bir kullanıcının bağlantısı ya da tam çeviri kataloğu bulunmaz.
 - **Düzenle ve sözlük** ekranında repliğin İngilizce veya çevrilmiş bir parçasını ara. **Kalite kontrolü** yalnızca uyarılı ya da eksik kayıtlarla başlar. Gerekirse filtreyi **Tümü** yap.
 - Repliğe tıkla. Alttaki bölümde konuşmacıyı, dosya adını, satırı ve komşu diyalogları incele. Aynı replik birden fazla yerde geçiyorsa rapor ekranında doğru sahneyi seç.
 - **Rapor yaz** ile anlam, üslup, çevrilmemiş metin, biçim veya diğer kategorilerinden birini seç. Öneri isteğe bağlıdır. Sahneyi ve sorunu kısa bir notla anlat.
@@ -56,6 +67,7 @@ Kaynak klasöründeki şablonları kişisel bilgilerle değiştirme. Paketleme a
 
 | Sürüm | Değişiklik |
 |---|---|
+| 2.3.1 | Çevrimdışı test paketi paylaşımı, biçim düzeltmeleri ve güvenli birleştirme testleri |
 | 2.3.0 | Sahne seçmeli yerel test raporları, öneri önizleme, kurucu arşivleme, imzalı bağlantı için şablon ve testler |
 | 2.2.1 | Arayüz yenilemesi, dil kontrolü ve üç dilde menü karşılıkları |
 | 2.2.0 | Oyun dili seçimi ve ayrı çeviri profilleri |

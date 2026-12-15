@@ -70,7 +70,11 @@ for(const [k,v] of Object.entries(additions)){
  tr[k]=v
 }
 if(process.argv[3]==='--google'){
- const incoming=JSON.parse(fs.readFileSync(process.argv[4],'utf8'))
+ const pack=require('./paylas.cjs')
+ const raw=pack.read(process.argv[4])
+ const portable=path.extname(process.argv[4]).toLowerCase()==='.puffypack'||raw?.format==='puffy-pack-1'
+ const incoming=portable?pack.unpack(raw,rows,target):raw
+ const before=portable&&fs.existsSync('katalog.json')?new Set(JSON.parse(fs.readFileSync('katalog.json','utf8')).filter(x=>x.tr).map(x=>x.id)):new Set()
  if(process.argv[5]){
  const packet=process.argv[5]
  if(!['Opus-Deneme.opus','Opus-Paket.opus'].includes(packet))throw Error('Paket geçersiz')
@@ -81,12 +85,13 @@ if(process.argv[3]==='--google'){
  let count=0
  for(const [key,value] of Object.entries(incoming)){
  const src=lookup.get(key)
- if(!src||Object.hasOwn(tr,key)||typeof value!=='string'||!value.trim()||value===src||value.length>src.length*5+100||/[\r\x00-\x09\uFFFD]/.test(value))continue
+ if(!src||before.has(key)||Object.hasOwn(tr,key)||typeof value!=='string'||!value.trim()||value===src||value.length>src.length*5+100||/[\r\x00-\x09\uFFFD]/.test(value))continue
  const protectedParts=x=>JSON.stringify(x.match(/\[[^\]]+\]|\{[^}]+\}|\n|%|[\[\]{}\\]/g)||[])
  if(protectedParts(src)!==protectedParts(value))continue
  additions[key]=tr[key]=value;count++
  }
- if(!count)throw Error('Yeni geçerli çeviri yok')
+ if(!count&&!portable)throw Error('Yeni geçerli çeviri yok')
+ if(portable)info.imported=count
 }
 const prefFile=process.argv[3]==='--edit'?'taslak.json':'duzen.json'
 const prefs=fs.existsSync(prefFile)?JSON.parse(fs.readFileSync(prefFile,'utf8').replace(/^\uFEFF/,'')):{edits:{},terms:{}}
@@ -96,10 +101,15 @@ const entries=new Map()
 const tokens=s=>JSON.stringify(s.match(/\[[^\]]+\]|\{[^}]+\}/g)||[])
 for(const r of rows){
  let dest=profile(r.src,r.id,(target==='en'?r.src:undefined)??(r.who==='screen'?menus.get(r.src)?.[target]:undefined)??scene.suggest(r.src)??(special||r.who==='screen'?local(r.src,target):undefined)??tr[r.id])
- const timing=/^(?:[. ]|\{w\})+$/.test(r.src)&&r.src.includes('{w}')||/^(?:\d+|\[\w+(?:![cu])?\])[!?.,…]*$/.test(r.src)
- if(timing&&!dest)dest=r.src
+ const timing=special&&/^(?:\{i\})?(?:Lauren|Lisa|Tris|Bea|LAUREN)(?:\{\/i\})?[!?.]*$/.test(r.src)||/^(?:[. ]|\{w\})+$/.test(r.src)&&r.src.includes('{w}')||/^(?:\d+|\[\w+(?:![cu])?\])[!?.,…]*$/.test(r.src)
+ if(timing&&(!dest||(/^\[\w+(?:![cu])?\][!?.,…]*$/.test(r.src)&&!Object.hasOwn(prefs.edits,r.id)&&!Object.hasOwn(prefs.terms,r.src))))dest=r.src
  if(!dest)continue
  if(turkish&&special&&!dest.includes("{i}") && r.src.includes('* thinking *'))dest=r.src.replace('* thinking *','* iç ses *').replace(/(?<=\{i\}).*(?=\{\/i\})/s,()=>dest)
+ if(special&&turkish&&!Object.hasOwn(prefs.edits,r.id)&&!Object.hasOwn(prefs.terms,r.src)){
+ if(r.src.includes('{/size}{i}\n'))dest=dest.replace('{/size}\n{i}','{/size}{i}\n')
+ if(r.src.includes('acting like she deserves everything.')&&r.src.split('\n').length===3)dest=dest.replace('Şimdi de öyle. Konuşuyorum','Şimdi de öyle.\nKonuşuyorum')
+ if(r.src.includes('Have you ever worked as a real estate agent before?'))dest=dest.replace('hâlâ arıyoruz. Daha önce','hâlâ arıyoruz.\nDaha önce')
+ }
  if(tokens(dest)!==tokens(r.src)||!dest||(turkish&&dest===r.src&&!timing&&!Object.hasOwn(prefs.edits,r.id)))throw Error(r.id)
  entries.set(r.src,dest)
 }

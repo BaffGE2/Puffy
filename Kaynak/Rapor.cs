@@ -8,6 +8,25 @@ using System.Collections.Generic;
 using System.Web.Script.Serialization;
 
 partial class Opus {
+ async void exportPack(){
+ if(busy||meta==null||target=="en")return;
+ using(var dlg=new SaveFileDialog{Filter="Puffy (*.puffypack)|*.puffypack",DefaultExt="puffypack",AddExtension=true,FileName="Puffy-"+Path.GetFileNameWithoutExtension(exe)+"-"+target+"-"+DateTime.Now.ToString("yyyyMMdd-HHmmss")}){
+ if(dlg.ShowDialog(this)!=DialogResult.OK)return;
+ if(File.Exists(dlg.FileName)){status.Text=F("Yeni bir dosya adı seç.","Choose a new file name.","Neuen Namen wählen.","Choisis un nouveau nom.","Выбери новое имя.");return;}
+ busy=true;enabled();
+ try{
+ var pi=new System.Diagnostics.ProcessStartInfo(H("Motor\\node.exe"),"\""+H("Kaynak/paylas.cjs")+"\" \""+dlg.FileName+"\""){WorkingDirectory=folder,CreateNoWindow=true,UseShellExecute=false,RedirectStandardOutput=true,RedirectStandardError=true};
+ pi.EnvironmentVariables["PUFFY_TARGET"]=target;
+ using(var process=System.Diagnostics.Process.Start(pi)){
+ var err=process.StandardError.ReadToEndAsync();
+ var result=await process.StandardOutput.ReadToEndAsync();await err;
+ await System.Threading.Tasks.Task.Run(()=>process.WaitForExit());
+ int n;if(process.ExitCode!=0||!int.TryParse(result.Trim(),out n))throw new InvalidDataException();
+ status.Text=n+" · "+F("çeviri kaydedildi. Yalnızca paylaşma iznin olan içerikleri gönder.","translations saved. Share only authorized content.","Übersetzungen gespeichert. Nur mit Erlaubnis teilen.","traductions enregistrées. Partage uniquement les contenus autorisés.","переводов сохранено. Делись только с разрешения.");
+ }
+ }catch(Exception){status.Text=F("Paket oluşturulamadı. Klasörü ve çevirileri kontrol et.","Could not create pack.","Paket konnte nicht erstellt werden.","Création impossible.","Не удалось создать пакет.");}
+ finally{busy=false;enabled();}
+ }}
  class Feedback {
  public string format{get;set;}
  public string version{get;set;}
