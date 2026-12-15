@@ -10,16 +10,16 @@ using System.Collections.Generic;
 using System.Security.Cryptography;
 using System.Linq;
 
-[assembly:System.Reflection.AssemblyVersion("1.4.0.0")]
+[assembly:System.Reflection.AssemblyVersion("2.3.0.0")]
 partial class Opus : Form {
  static readonly string home=AppDomain.CurrentDomain.BaseDirectory;
  static string H(string f){return Path.Combine(home,f);}
- static Color ink=Color.FromArgb(19,20,32), slate=Color.FromArgb(39,41,60), mint=Color.FromArgb(183,166,255), dim=Color.FromArgb(192,195,215);
+ static Color ink=Color.FromArgb(13,18,28), slate=Color.FromArgb(37,49,67), mint=Color.FromArgb(95,232,201), dim=Color.FromArgb(170,188,211);
  static string steam=@"C:\Program Files (x86)\Steam\steamapps\common";
  static string original=Path.Combine(steam,"No More Money","NoMoreMoney.exe");
  string exe,folder;
  string P(string f){return Path.Combine(folder,f);}
- class Meta { public int review{get;set;} public string lang{get;set;} public int nativeCount{get;set;} public int sources{get;set;} public int unsupported{get;set;} public int lines{get;set;} public int total{get;set;} public int done{get;set;} }
+ class Meta {public int warnings{get;set;}  public int review{get;set;} public string lang{get;set;} public int nativeCount{get;set;} public int sources{get;set;} public int unsupported{get;set;} public int lines{get;set;} public int total{get;set;} public int done{get;set;} }
  class State { public int translated{get;set;} public int review{get;set;}public string message{get;set;} public int done{get;set;} public int total{get;set;} public int eta{get;set;}}
  Meta meta;
  JavaScriptSerializer js=new JavaScriptSerializer{MaxJsonLength=134217728};
@@ -30,9 +30,12 @@ partial class Opus : Form {
  Label title,sub,stats,detail,status,session;
  Panel fill,track;
  Button translate,pause,play,review,more;
+ ComboBox targetBox=new ComboBox();
+ string[] targets={"tr","de","fr","ru","en"};
+ string target{get{return targets[Math.Max(0,targetBox.SelectedIndex)];}}
  ComboBox languages=new ComboBox();
  void language(){
- Text="Puffy 1.4.0   •   "+T("Oyun çevirisi");
+ Text="Puffy 2.3.0   •   "+T("Oyun çevirisi");
  foreach(Control c in Controls)if(c.Tag is string)c.Text=T((string)c.Tag);
  enabled();
  session.Text="";
@@ -42,22 +45,24 @@ partial class Opus : Form {
  async Task checkUpdate(){
  try{
  var name=await Task.Run(()=>{
- var pi=new ProcessStartInfo(H("Motor\\node.exe"),"\""+H("Kaynak/surum.cjs")+"\" 1.4.0"){UseShellExecute=false,CreateNoWindow=true,RedirectStandardOutput=true};
+ var pi=new ProcessStartInfo(H("Motor\\node.exe"),"\""+H("Kaynak/surum.cjs")+"\" 2.3.0"){UseShellExecute=false,CreateNoWindow=true,RedirectStandardOutput=true};
  using(var proc=Process.Start(pi)){return proc.StandardOutput.ReadToEnd().Trim();}
  });
  if(IsDisposed||!System.Text.RegularExpressions.Regex.IsMatch(name,@"^Puffy-Kurulum-\d+\.\d+\.\d+\.exe$"))return;
- var link=B(T("Güncelleme hazır"),535,527,240,()=>Process.Start(H("Guncelleme")));
+ var link=B("Güncelleme hazır",535,527,240,()=>Process.Start(H("Guncelleme")));
  link.Enabled=!busy;
  }catch(Exception ex){Debug.WriteLine(ex.Message);}
  }
  void menu(){
  var m=new ContextMenuStrip();
+ m.Items.Add(T("Google ayarları"),null,(o,e)=>settings());
  if(meta!=null&&meta.lines>0)m.Items.Add(T("Yedekler"),null,(o,e)=>run("backup",null));
- if(meta!=null&&meta.lines>0&&String.IsNullOrEmpty(meta.lang)){
+ if(target!="en"&&meta!=null&&meta.lines>0&&String.IsNullOrEmpty(meta.lang)){
+ m.Items.Add(T("Yedeği geri yükle"),null,(o,e)=>restore());
  m.Items.Add(T("10 satır dene"),null,(o,e)=>run("sample",null));
  m.Items.Add(T("Çeviri içe aktar"),null,(o,e)=>{using(var d=new OpenFileDialog{Filter=T("Çeviri dosyası")+"|*.opustr;*.json"})if(d.ShowDialog()==DialogResult.OK)run("import",d.FileName);});
  }
- if(exe!=null)m.Items.Add(T("Bağlantıyı test et"),null,(o,e)=>run("test",null));
+ if(target!="en"&&exe!=null)m.Items.Add(T("Bağlantıyı test et"),null,(o,e)=>run("test",null));
  m.Closed+=(o,e)=>BeginInvoke(new Action(m.Dispose));m.Show(more,0,more.Height);
  }
  Label L(string t,int x,int y,int w,int h,float size,Color color,bool bold=false){
@@ -65,7 +70,7 @@ partial class Opus : Form {
  l.BackColor=Color.Transparent;l.SetBounds(x,y,w,h);Controls.Add(l);return l;}
  Button B(string t,int x,int y,int w,Action fn,bool primary=false){
  var b=new Button{Text=T(t),Tag=t,BackColor=primary?mint:slate,ForeColor=primary?ink:Color.White,FlatStyle=FlatStyle.Flat,Cursor=Cursors.Hand};
- b.SetBounds(x,y,w,44);b.FlatAppearance.BorderSize=0;b.FlatAppearance.MouseOverBackColor=primary?Color.FromArgb(207,194,255):Color.FromArgb(60,63,90);b.Region=new Region(round(b.ClientRectangle,12));Controls.Add(b);
+ b.SetBounds(x,y,w,44);b.FlatAppearance.BorderSize=0;b.FlatAppearance.MouseOverBackColor=primary?Color.FromArgb(140,244,220):Color.FromArgb(53,70,94);b.Region=new Region(round(b.ClientRectangle,12));Controls.Add(b);
  b.Click+=(o,e)=>{try{fn();}catch(Exception ex){status.Text=ex.Message;}};return b;}
  static bool valid(string path){
  if(!File.Exists(path)||!path.EndsWith(".exe",StringComparison.OrdinalIgnoreCase))return false;
@@ -97,30 +102,42 @@ partial class Opus : Form {
  exe=games[list.SelectedIndex];
  string hash=BitConverter.ToString(SHA256.Create().ComputeHash(Encoding.UTF8.GetBytes(exe.ToUpperInvariant()))).Replace("-","").Substring(0,20);
  folder=exe.Equals(original,StringComparison.OrdinalIgnoreCase)?H("Veri/NoMoreMoney"):H("Veri/Profiller\\"+hash);
- Directory.CreateDirectory(folder);title.Text=pretty(list.Text);meta=null;stats.Text=T("Taranıyor…");detail.Text=sub.Text=session.Text=count.Text=remaining.Text="";fill.Width=0;
+ if(target!="tr")folder=Path.Combine(folder,"Diller",target);
+ Directory.CreateDirectory(folder);title.Text=pretty(list.Text);meta=null;stats.Text="…";detail.Text=sub.Text=session.Text=count.Text=remaining.Text="";meter(0,0);
  run("scan",null);
  }
  void enabled(){
  foreach(Control c in Controls)if(c is Button)c.Enabled=!busy;
  list.Enabled=!busy;pause.Enabled=working;
- bool available=meta!=null&&meta.lines>0&&String.IsNullOrEmpty(meta.lang);
- translate.Text=meta!=null&&meta.done>0?T("Çeviriye devam et"):T("Çeviriyi başlat");translate.Enabled=!busy&&available&&meta.done<meta.total;
- languages.Enabled=!busy;more.Enabled=!busy&&exe!=null;review.Enabled=!busy&&available;
- play.Enabled=!busy&&meta!=null&&(!String.IsNullOrEmpty(meta.lang)||(meta.done>0&&available));
+ bool available=target!="en"&&meta!=null&&meta.lines>0&&String.IsNullOrEmpty(meta.lang);
+ translate.Text=available&&meta.done==meta.total?T("Tamamlandı"):meta!=null&&meta.done>0?T("Çeviriye devam et"):T("Çeviriyi başlat");translate.Enabled=!busy&&available&&meta.done<meta.total;
+ quality.Enabled=!busy&&available;quality.Visible=target!="en"&&available;
+ translate.BackColor=available&&meta.done==meta.total?slate:mint;
+ targetBox.Enabled=!busy;
+ play.Text=target=="tr"?T("Türkçe oyna   ›"):targetBox.Text+"   ›";
+ languages.Enabled=!busy;more.Enabled=!busy;review.Enabled=!busy&&available;
+ play.Enabled=!busy&&meta!=null&&(target=="en"||!String.IsNullOrEmpty(meta.lang)||(meta.done>0&&available));
  bool local=meta!=null&&!String.IsNullOrEmpty(meta.lang);
- translate.Visible=!local&&!working;pause.Visible=working;review.Visible=!local;
- play.Left=local?291:719;play.BackColor=local?mint:slate;play.ForeColor=local?ink:Color.White;
+ translate.Visible=target!="en"&&!local&&!working;pause.Visible=working;review.Visible=target!="en"&&!local;
+ play.Left=local?291:737;bool ready=target=="en"||local||available&&meta.total==meta.done;
+ play.FlatAppearance.MouseOverBackColor=ready?Color.FromArgb(140,244,220):Color.FromArgb(53,70,94);
+ play.BackColor=ready?mint:slate;play.ForeColor=ready?ink:Color.White;
  }
- void meter(int done,int total){fill.Width=total>0?(int)Math.Round(track.Width*Math.Min(1,done/(double)total)):0;}
- string summary(){return meta.nativeCount>0?T("Türkçe oyna ile oyunun kendi çevirisini açabilirsin."):meta.lines==0?T("Bu sürüm yalnızca okunabilir .rpy kaynakları veya hazır Türkçe dil paketi olan oyunları destekler."):T("Başlatınca eksik metinler Google’a gider. Oyun dosyaları değişmez.");}
+ void meter(int done,int total){progress=total>0?Math.Min(1f,(float)done/total):0;Invalidate(new Rectangle(309,204,64,64));fill.Width=total>0?(int)Math.Round(track.Width*Math.Min(1,done/(double)total)):0;}
+ string summary(){if(target=="en")return "English • "+new[]{"Orijinal oyun dili","Original game language","Originalsprache","Langue originale","Язык оригинала"}[lang];
+ if(target!="tr"&&meta.lines>0&&meta.done==meta.total)return targetBox.Text+" • "+T("Tamamlandı");if(meta.lines>0&&meta.done==meta.total)return T("Çeviri hazır. Oyunu Türkçe başlatabilirsin.");
+ if(target!="tr"&&meta.lines>0&&connected())return targetBox.Text+" • "+new[]{"Çok dilli Google bağlantısı gerekli. Diğer işlemler → Bağlantıyı test et.","Requires multilingual Google support. More → Test connection.","Mehrsprachige Google-Verbindung erforderlich. Verbindung testen.","Connexion Google multilingue requise. Testez la connexion.","Требуется многоязычное подключение Google. Проверьте соединение."}[lang];
+ if(meta.lines>0&&!connected())return T("Önce Google ayarlarını tamamla.");
+ return meta.nativeCount>0?T("Türkçe oyna ile oyunun kendi çevirisini açabilirsin."):meta.lines==0?T("Bu sürüm yalnızca okunabilir .rpy kaynakları veya hazır Türkçe dil paketi olan oyunları destekler."):T("Başlatınca eksik metinler Google’a gider. Oyun dosyaları değişmez.");}
  void refresh(){
  meta=js.Deserialize<Meta>(File.ReadAllText(P("oyun.json")));renderMeta();}
  void renderMeta(){
  if(!String.IsNullOrEmpty(meta.lang)){
- sub.Text=T("REN’PY     /     YERLEŞİK TÜRKÇE");stats.Text=T("Türkçe hazır");count.Text=T("Yerleşik dil paketi");remaining.Text=T("Çevrimdışı");
+ sub.Text=T("REN’PY     /     YERLEŞİK TÜRKÇE");stats.Text="100%";count.Text=T("Yerleşik dil paketi");remaining.Text=T("Çevrimdışı");
  detail.Text="";meter(1,1);
  }else{
- sub.Text=T("REN’PY     /     İNGİLİZCE → TÜRKÇE");
+ if(target=="en"){sub.Text="REN’PY     /     EN";stats.Text="EN";count.Text="English";remaining.Text="";detail.Text=summary();meter(1,1);return;}
+ sub.Text=target=="en"?"REN’PY     /     EN":target=="tr"?T("REN’PY     /     İNGİLİZCE → TÜRKÇE"):"REN’PY     /     EN → "+target.ToUpperInvariant();
  numbers(meta.done,meta.total,meta.review);
   meter(meta.done,meta.total);
  }}
@@ -134,6 +151,7 @@ partial class Opus : Form {
  if(!File.Exists(file))return;
  try{
  var r=await Task.Run(()=>new JavaScriptSerializer().Deserialize<State>(File.ReadAllText(file)));if(active!=working||!busy)return;
+ if(r.message!=null&&r.message.Contains("Bridge.gs")){status.Text=F("Çeviri kaydedilmedi. Bu dil için Google Bridge.gs güncellemesi gerekiyor.","No translation saved. Update Google Bridge.gs for this language.","Keine Übersetzung gespeichert. Google Bridge.gs aktualisieren.","Aucune traduction enregistrée. Mets à jour Google Bridge.gs.","Перевод не сохранён. Обнови Google Bridge.gs.");return;}
  status.Text=r.eta>0&&r.message.StartsWith("Google kotası")?T("Kota sınırı. Yeniden deneme bekleniyor."):message(r.message);
  session.Text=working?r.done+" / "+r.total+(r.eta>0?"    ·    "+String.Format(T("Yaklaşık {0} dk"),Math.Ceiling(r.eta/60.0)):""):"";
  if(working&&r.total>0&&r.done<r.total&&meta!=null)numbers(Math.Min(meta.total,meta.done+r.translated),meta.total,r.review);
@@ -150,28 +168,33 @@ partial class Opus : Form {
  busy=true;working=online&&mode!="test";enabled();
  status.Text=online?T("Google bağlantısı kuruluyor…"):T("Kaynaklar taranıyor…");session.Text="";
  try{
+ if(online&&!connected()){status.Text=T("Önce Google ayarlarını tamamla.");return;}
  string token=online?secret():null;
  if(online){File.Delete(P("opus.stop"));File.Delete(P("ilerleme.json"));timer.Start();}
  var args="\""+H(online?"Kaynak/otomatik.cjs":"Kaynak/game.cjs")+"\" \""+Path.Combine(Path.GetDirectoryName(exe),"game")+"\"";
  if(mode=="backup")args+=" --backup";
  if(mode=="edit")args+=" --edit";
  if(online)args+=" "+mode;
- if(file!=null)args+=" --google \""+file+"\"";
+ if(mode=="restore")args+=" --restore "+file;
+ else if(file!=null)args+=" --google \""+file+"\"";
  var pi=new ProcessStartInfo(H("Motor\\node.exe"),args){WorkingDirectory=folder,CreateNoWindow=true,UseShellExecute=false,RedirectStandardInput=online,RedirectStandardError=true,StandardErrorEncoding=Encoding.UTF8};
+ pi.EnvironmentVariables["PUFFY_TARGET"]=target;
+ pi.EnvironmentVariables["PUFFY_NMM"]=exe.Equals(original,StringComparison.OrdinalIgnoreCase)?"1":"0";
  using(var p=Process.Start(pi)){
  if(online){p.StandardInput.WriteLine(token);p.StandardInput.Close();}
  var err=await p.StandardError.ReadToEndAsync();await Task.Run(()=>p.WaitForExit());
  if(p.ExitCode!=0){
  File.WriteAllText(P("son-hata.txt"),err);
  if(mode=="edit"){status.Text=T("Kaydedilemedi. Etiketleri, satır sonlarını ve sözlüğü kontrol et.");return;}
+ if(mode=="restore"){status.Text=T("Yedek doğrulanamadı.");return;}
  if(!online&&mode!="backup")meta=null;
  status.Text=T("İşlem durdu. Oyun dosyalarını veya içe aktarılan çevirileri kontrol et.");
  if(online){working=false;await update();}return;
  }}
  if(mode=="backup"){Process.Start(P("Yedekler"));status.Text=T("Yedekler");return;}
  refresh();
- if(mode=="edit"){status.Text=T("Düzenlemeler kaydedildi. Açık oyunu yeniden başlat.");return;}
- if(online){working=false;await update();}
+ if(mode=="edit"||mode=="restore"){status.Text=T("Düzenlemeler kaydedildi. Açık oyunu yeniden başlat.");return;}
+ if(online){working=false;await update();if(meta.lines>0&&meta.done==meta.total&&mode!="test")status.Text=summary();}
  else status.Text=summary();
  }catch(Exception ex){status.Text=ex.Message;}
  finally{busy=working=false;timer.Stop();enabled();}
@@ -179,17 +202,18 @@ partial class Opus : Form {
  void stop(){if(!working)return;File.WriteAllText(P("opus.stop"),"pause");pause.Enabled=false;status.Text=T("Mevcut paket tamamlanıyor…");}
  void launch(){
  var pi=new ProcessStartInfo(exe){UseShellExecute=false,WorkingDirectory=Path.GetDirectoryName(exe)};
- if(!String.IsNullOrEmpty(meta.lang))pi.EnvironmentVariables["RENPY_LANGUAGE"]=meta.lang;
+ if(target=="en"){pi.EnvironmentVariables.Remove("RENPY_LANGUAGE");pi.EnvironmentVariables.Remove("RENPY_SEARCHPATH");}
+ else if(!String.IsNullOrEmpty(meta.lang))pi.EnvironmentVariables["RENPY_LANGUAGE"]=meta.lang;
  else{pi.EnvironmentVariables["RENPY_SEARCHPATH"]=P("OpusV2");pi.EnvironmentVariables["OPUS_TEST_DIR"]=folder;}
  Process.Start(pi);status.Text=T("Başlatma isteği gönderildi.");
  }
  Label count,remaining;
  static string pretty(string s){return s=="StepsOfDebauchery"?"Steps of Debauchery":s;}
  void numbers(int n,int total,int inspect){
- stats.Text=total>0?String.Format(lang==0?"%{0:0.0}":"{0:0.0}%",100.0*n/total):"—";
+ stats.Text=total>0&&n==total?(lang==0?"%100":"100%"):total>0?String.Format(lang==0?"%{0:0.0}":"{0:0.0}%",100.0*n/total):"—";
  count.Text=String.Format(T("{0:N0} / {1:N0} metin"),n,total);
  remaining.Text=String.Format(T("{0:N0} kaldı"),Math.Max(0,total-n));
- detail.Text=total==0?T("Okunabilir diyalog bulunamadı"):String.Format(T("{0:N0} inceleme bekliyor"),inspect);
+ detail.Text=total==0?T("Okunabilir diyalog bulunamadı"):String.Format(T("{0:N0} inceleme bekliyor"),inspect)+"    ·    "+String.Format(T("{0} kalite uyarısı"),meta.warnings);
  meter(n,total);
  }
  static System.Drawing.Drawing2D.GraphicsPath round(Rectangle r,int radius){
@@ -199,48 +223,76 @@ partial class Opus : Form {
  static void card(Graphics g,Color c,int x,int y,int w,int h){
  using(var b=new SolidBrush(c))using(var p=round(new Rectangle(x,y,w,h),16))g.FillPath(b,p);
  }
+ Button quality;
+ float progress;
+ static void styleSelector(ComboBox c){
+ c.FlatStyle=FlatStyle.Flat;c.BackColor=slate;c.ForeColor=Color.White;
+ c.DrawMode=DrawMode.OwnerDrawFixed;c.ItemHeight=26;
+ c.DrawItem+=(s,e)=>{if(e.Index<0)return;
+ using(var br=new SolidBrush((e.State&DrawItemState.Selected)!=0?Color.FromArgb(35,80,82):slate))e.Graphics.FillRectangle(br,e.Bounds);
+ TextRenderer.DrawText(e.Graphics,c.Items[e.Index].ToString(),c.Font,new Rectangle(e.Bounds.X+7,e.Bounds.Y,e.Bounds.Width-8,e.Bounds.Height),Color.White,TextFormatFlags.VerticalCenter|TextFormatFlags.Left);};
+ }
  protected override void OnPaint(PaintEventArgs e){
  base.OnPaint(e);var g=e.Graphics;g.SmoothingMode=System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
- card(g,Color.FromArgb(28,30,46),14,14,246,587);
- card(g,Color.FromArgb(32,34,52),289,145,657,212);
+ card(g,Color.FromArgb(20,28,42),14,14,246,587);
+ card(g,Color.FromArgb(23,33,49),289,137,657,219);
+ card(g,Color.FromArgb(20,28,42),289,442,657,65);
+ using(var pen=new Pen(Color.FromArgb(46,61,81),1)){g.DrawLine(pen,34,95,238,95);g.DrawLine(pen,500,218,500,257);g.DrawLine(pen,754,218,754,257);}
+ using(var trackPen=new Pen(Color.FromArgb(48,66,88),6))g.DrawEllipse(trackPen,316,211,48,48);
+ if(progress==1)using(var tick=new Pen(mint,3)){g.DrawLines(tick,new[]{new Point(330,235),new Point(338,243),new Point(351,227)});}
+ if(progress>0)using(var arc=new Pen(mint,6)){arc.StartCap=arc.EndCap=System.Drawing.Drawing2D.LineCap.Round;g.DrawArc(arc,316,211,48,48,-90,360*progress);}
+ using(var dot=new SolidBrush(mint))g.FillEllipse(dot,309,469,9,9);
  using(var b=new SolidBrush(mint)){g.FillEllipse(b,36,50,23,23);g.FillEllipse(b,47,40,31,32);g.FillEllipse(b,65,52,20,21);g.FillRectangle(b,47,57,29,16);}
  using(var pen=new Pen(ink,2)){g.DrawLine(pen,55,56,55,60);g.DrawLine(pen,66,56,66,60);g.DrawArc(pen,57,60,7,5,0,180);}
  }
  Opus(){
+ Icon=System.Drawing.Icon.ExtractAssociatedIcon(Application.ExecutablePath);
  ClientSize=new Size(976,620);BackColor=ink;ForeColor=Color.White;DoubleBuffered=true;
  Font=new Font("Segoe UI",10);StartPosition=FormStartPosition.CenterScreen;FormBorderStyle=FormBorderStyle.FixedSingle;MaximizeBox=false;
  L("Puffy",93,34,106,48,20,Color.White,true);
- L("1.4.0",184,49,64,26,9,mint,true);
+ L("2.3.0",184,49,64,26,9,mint,true);
  L("OYUNLARIM",35,107,205,25,9,dim,true);
- list.SetBounds(27,142,220,299);list.BorderStyle=BorderStyle.None;list.Font=new Font("Segoe UI",10);list.BackColor=Color.FromArgb(28,30,46);list.ForeColor=Color.White;list.DrawMode=DrawMode.OwnerDrawFixed;list.ItemHeight=53;
+ list.SetBounds(27,142,220,299);list.BorderStyle=BorderStyle.None;list.Font=new Font("Segoe UI",10);list.BackColor=Color.FromArgb(20,28,42);list.ForeColor=Color.White;list.DrawMode=DrawMode.OwnerDrawFixed;list.ItemHeight=53;
  list.DrawItem+=(o,e)=>{if(e.Index<0)return;var g=e.Graphics;g.SmoothingMode=System.Drawing.Drawing2D.SmoothingMode.AntiAlias;bool selected=list.SelectedIndex==e.Index;
  using(var brush=new SolidBrush(list.BackColor))g.FillRectangle(brush,e.Bounds);
- if(selected)card(g,Color.FromArgb(64,56,95),0,e.Bounds.Y+1,218,50);
+ if(selected)card(g,Color.FromArgb(29,70,73),0,e.Bounds.Y+1,218,50);
  using(var brush=new SolidBrush(selected?mint:dim))g.FillEllipse(brush,12,e.Bounds.Y+23,8,8);
  TextRenderer.DrawText(g,pretty(list.Items[e.Index].ToString()),list.Font,new Rectangle(31,e.Bounds.Y,183,53),Color.White,TextFormatFlags.VerticalCenter|TextFormatFlags.EndEllipsis|TextFormatFlags.NoPrefix);};
  list.SelectedIndexChanged+=(o,e)=>select();Controls.Add(list);
  B("+   Oyun ekle",30,470,214,choose);B("Steam’i tara",30,527,214,rescan);
- sub=L("REN’PY",293,33,440,24,10,mint,true);title=L("Oyun ekleyerek başla",289,65,650,63,24,Color.White,true);
- L("ÇEVİRİ DURUMU",315,166,310,22,9,dim,true);
- stats=L("",311,196,200,58,25,mint,true);count=L("",505,211,261,33,13,Color.White,true);remaining=L("",754,211,168,33,12,dim);remaining.TextAlign=ContentAlignment.TopRight;
- track=new Panel{BackColor=Color.FromArgb(67,67,89)};track.SetBounds(316,263,602,11);Controls.Add(track);
- fill=new Panel{BackColor=mint};fill.SetBounds(0,0,0,11);track.Controls.Add(fill);
- detail=L("",314,292,604,25,10,dim);session=L("",314,319,604,27,10,mint);
+ sub=L("REN’PY",293,33,295,24,10,mint,true);title=L("Oyun ekleyerek başla",289,65,650,63,24,Color.White,true);
+ L("Arayüz",614,34,135,25,10,dim);
+ L("ÇEVİRİ DURUMU",315,163,305,25,10,dim,true);
+ quality=B("Kalite kontrolü",710,151,210,()=>openEditor(true));
+ quality.Height=39;quality.Region=new Region(round(quality.ClientRectangle,12));quality.ForeColor=mint;
+ stats=L("",376,216,121,44,18,mint,true);count=L("",512,221,235,36,12,Color.White,true);remaining=L("",765,221,155,34,12,dim);remaining.TextAlign=ContentAlignment.TopRight;
+ track=new Panel{BackColor=Color.FromArgb(48,66,88)};track.SetBounds(316,277,602,6);Controls.Add(track);
+ fill=new Panel{BackColor=mint};fill.SetBounds(0,0,0,11);track.Controls.Add(fill);fill.Height=6;
+ detail=L("",314,297,604,25,10,dim);session=L("",314,322,604,27,10,mint);
  translate=B("Çeviriyi başlat",291,380,222,()=>run("all",null),true);
  pause=B("Duraklat",291,380,222,stop,true);
  review=B("Düzenle ve sözlük",525,380,200,editor);
  play=B("Türkçe oyna   ›",737,380,208,launch);
-  status=L("Steam oyunlarını otomatik bulurum. Diğer oyunlar için Oyun ekle’ye tıkla.",293,445,652,67,11,dim);
+  status=L("Steam oyunlarını otomatik bulurum. Diğer oyunlar için Oyun ekle’ye tıkla.",332,448,600,53,10,Color.White);status.TextAlign=ContentAlignment.MiddleLeft;
  more=B("Diğer işlemler",291,527,222,menu);
+ var destLabel=L("",550,535,175,32,10,dim,true);
+ styleSelector(targetBox);styleSelector(languages);
+ targetBox.DropDownStyle=ComboBoxStyle.DropDownList;targetBox.SetBounds(737,530,208,36);
+ targetBox.Items.AddRange(new[]{"Türkçe","Deutsch","Français","Русский","English"});
+ targetBox.SelectedIndex=0;Controls.Add(targetBox);
+ targetBox.SelectedIndexChanged+=(o,e)=>{if(!busy)select();};
+ Action labelTarget=()=>destLabel.Text=new[]{"Oyun dili","Game language","Spielsprache","Langue du jeu","Язык игры"}[lang];
+ Shown+=(o,e)=>labelTarget();destLabel.Tag=null;labelTarget();
  languages.DropDownStyle=ComboBoxStyle.DropDownList;languages.SetBounds(753,30,190,36);
  languages.Items.AddRange(new[]{"Türkçe","English","Deutsch","Français","Русский"});
  languages.SelectedIndex=lang;Controls.Add(languages);
- languages.SelectedIndexChanged+=(o,e)=>{lang=languages.SelectedIndex;try{File.WriteAllText(H("Veri/ui.txt"),lang.ToString());}catch(IOException){}language();};
+ languages.SelectedIndexChanged+=(o,e)=>{lang=languages.SelectedIndex;try{File.WriteAllText(H("Veri/ui.txt"),lang.ToString());}catch(IOException){}language();labelTarget();};
   timer.Tick+=async(o,e)=>await update();FormClosing+=(o,e)=>{if(busy){e.Cancel=true;stop();}};
  language();Shown+=async(o,e)=>{rescan();await checkUpdate();};
  }
  [STAThread]static void Main(string[] args){
  Directory.SetCurrentDirectory(home);Application.EnableVisualStyles();bool first;lang=readLanguage();
+ if(args.Length==1&&args[0]=="--test-report"){Environment.ExitCode=feedbackTest();return;}
  using(var m=new System.Threading.Mutex(true,"Local\\PuffyTranslate1",out first)){
  if(!first){MessageBox.Show(T("Puffy zaten açık."));return;}
  using(var f=new Opus()){

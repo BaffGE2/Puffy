@@ -1,36 +1,65 @@
-# Puffy 1.4.0
+# Puffy 2.3.0
 
-## Kurulum ve güncelleme
+Windows için Ren’Py oyun çeviri ve düzeltme aracı. Bu depo kaynak kodunu içerir. Oyunlar, kullanıcı profilleri, bağlantı anahtarları, Node.js ve kurulum dosyaları depoya dahil değildir.
 
-Puffy kapalıyken Puffy-Kurulum-1.4.0.exe dosyasını çalıştır. Mevcut Puffy klasörünü veya boş bir klasör seç. Uygulama, motor ve kaynaklar yenilenir. Veri dizini korunur. Önceki uygulama dosyaları Yedek altında tutulur. Yerel kaynak değişikliklerini kurulumdan önce kaydet. Yeni kurulum kişisel Google bağlantısı içermez.
+## Hızlı başlangıç
 
-Tam çeviride Google hizmeti durma sinyali verirse Puffy açık kaldığı sürece 30 ve 60 dakika arayla en fazla iki kez yeniden dener. Bu süreler kota yenilenme tahmini değildir. Duraklat ile beklemeyi kesebilirsin. Deneme modu otomatik tekrar yapmaz.
+1. Puffy’yi kapatıp **Puffy-Kurulum-2.3.0.exe** dosyasını çalıştır. Güncelleme için mevcut Puffy klasörünü seç. Varsayılan konum Windows masaüstündeki Puffy klasörüdür.
+2. **Kurulum dosyasını Puffy klasöründe sakla** seçeneği açıksa kurucu da aynı klasöre kopyalanır. Eski sürümlerin kurucuları ve Veri klasörü korunur.
+3. **Steam’i tara** veya **Oyun ekle** ile oyunun kendi .exe dosyasını seç.
+4. Üstteki arayüz dili menüleri değiştirir. Alttaki oyun dili çevrilecek hedefi seçer. İngilizce seçeneği orijinal oyunu açar.
+5. Hazır bir çeviri yoksa **Diğer işlemler → Google ayarları** bölümünde kendi imzalı bağlantını tanımla. **Bağlantıyı test et**, ardından **10 satır dene** ile sonucu kontrol et.
+6. **Çeviriyi başlat** ile devam et. Eksik metinler yapılandırdığın Google Apps Script hizmetine gönderilir. Çeviriyi duraklatıp daha sonra sürdürebilirsin. Kota dolarsa bekle.
+7. Oyun dilini gösteren oynat düğmesini kullan. Düzeltmeleri görmek için oyunu kapatıp Puffy’den yeniden başlat.
 
-Diğer işlemler → Yedekler ile etkin profilin yedeğini alıp klasörü aç. Çeviri başında ve sonunda, düzeltme ve içe aktarma öncesinde de yedek alınır. Profil başına son 10 farklı JSON yedeği saklanır. Geri yüklemek için Puffy kapalıyken önce profilin ayrı bir kopyasını al. Yedekteki her üst düzey alanın değerini profilde aynı adlı JSON dosyasına yaz. Sonra oyunu yeniden tara. Yedekler oyun metni içerir, paylaşma.
+## Test ekibi için
 
-Standart Program Files klasöründe kurulu ve BaffGE2/Puffy erişimine sahip GitHub CLI varsa açılışta son kararlı GitHub Release kontrol edilir. Uygun SHA-256 bilgisi taşıyan daha yeni Puffy-Kurulum-X.Y.Z.exe paketi Guncelleme dizinine indirilir ve doğrulanır. Kurulumu kullanıcı başlatır. Sadece kaynak kodu göndermek bir Release oluşturmaz.
+- Yalnızca kurucuyu paylaş. Kişisel Veri ve Yedek klasörlerini, oyun arşivlerini veya bağlantı anahtarlarını gönderme. Temiz kurulumda başka bir kullanıcının bağlantısı ya da tam çeviri kataloğu bulunmaz.
+- **Düzenle ve sözlük** ekranında repliğin İngilizce veya çevrilmiş bir parçasını ara. **Kalite kontrolü** yalnızca uyarılı ya da eksik kayıtlarla başlar. Gerekirse filtreyi **Tümü** yap.
+- Repliğe tıkla. Alttaki bölümde konuşmacıyı, dosya adını, satırı ve komşu diyalogları incele. Aynı replik birden fazla yerde geçiyorsa rapor ekranında doğru sahneyi seç.
+- **Rapor yaz** ile anlam, üslup, çevrilmemiş metin, biçim veya diğer kategorilerinden birini seç. Öneri isteğe bağlıdır. Sahneyi ve sorunu kısa bir notla anlat.
+- Yazı hiç bulunmuyorsa **Listede yok** ile ekranda gördüğün metni elle yaz. Görselin içine gömülü yazılar için de bunu kullan.
+- **Raporu kaydet** yerel bir .puffyreport dosyası oluşturur. Dosyada seçilen metin, mevcut çeviri, oyun çalıştırılabilir dosyasının adı, sürüm, dil, sahne bilgisi ve girdiğin notlar yer alır. Rapor otomatik gönderilmez. Göndermeden önce kişisel bilgileri kontrol et. Ekran görüntüleri otomatik eklenmez.
 
-Paket üretmek için derleme sonrası proje kökünde Motor\node.exe Kaynak\paket.cjs çalıştır. Kurulumun temiz kurulum ve güncelleme testi geçici klasörde yürütülür.
+## Raporları inceleme
 
-Sağ üstteki dil listesi Türkçe, İngilizce, Almanca, Fransızca ve Rusça arayüz sunar. Tercih Veri/ui.txt içinde saklanır. Oyun çevirisi İngilizceden Türkçeye yapılır. Deneme, içe aktarma ve bağlantı testi Diğer işlemler menüsündedir.
+Aynı oyunu ve dili seçip **Düzenle ve sözlük → Rapor aç** yolunu izle. Rapor kimliği ve kaynak metni yerel kayıtla eşleşmelidir. Çeviri değiştiyse veya yerel düzeltme varsa öneri üzerine yazılmaz. Listede olmayan metinler yalnızca gösterilir.
 
-Windows üzerinde Ren’Py oyunlarını İngilizceden Türkçeye çevirmek için kişisel masaüstü uygulaması.
+Öneriyi onaylamak taslağa ekler. Kalıcı olması için **Kaydet ve uygula** gerekir. Aynı kaynak metin birden çok yerde geçiyorsa değişiklik hepsini etkiler. [name], {i}, {/i}, satır sonları ve yüzde işaretlerini koru. **Diğer işlemler → Yedeği geri yükle** ile uygun bir profil yedeğine dönebilirsin.
 
-## Kullanım
+## Kapsam ve sınırlamalar
 
-Puffy.exe dosyasını aç. Steam listesinden oyun seç veya Oyun ekle ile ana oyun dosyasını göster. Hazır Türkçe paket varsa Türkçe oyna seçeneği görünür. Diğer desteklenen oyunlarda önce 10 satır dene ile sonucu kontrol et. Çeviriyi başlattığında yalnızca eksik metinler Google Apps Script hizmetine gönderilir. Kota ya da bağlantı sorunu oluşursa son paketten devam edebilirsin. Duraklat düğmesi mevcut paketin bitmesini bekler.
+- İngilizce kaynaklı, okunabilir .rpy içeren Ren’Py oyunları, desteklenen RPA 2 ve 3 arşivleri ile yerleşik Türkçe paketler taranır. Sadece .rpyc içeren oyunlar, görsele gömülü yazılar ve bazı dinamik ekranlar kapsam dışındadır.
+- Türkçe varsayılan hedeftir. Almanca, Fransızca ve Rusça için ayrı profiller bulunur. Bu hedeflerde tam otomasyon çok dilli Google dağıtımını gerektirir. Eski Türkçe hizmetinden gelen yanıtlar başka dile kaydedilmez.
+- %100, taranan kayıtların dolu olduğunu gösterir. Her sahnenin çevrildiğini veya anlamın doğru olduğunu garanti etmez. Sayı ve dil denetimi yanlış uyarı verebilir.
+- Ücretli yapay zekâ masaüstü uygulamasında otomatik çalışmaz. Deneysel baglam.cjs aracı yalnızca açıkça --send ile çağrıldığında tanımlı API’yi kullanır. Bu işlem maliyet doğurabilir.
 
-Steam’i tara, Steam kütüphanelerindeki Ren’Py oyunlarını yeniden arar. Düzenle ve sözlük ekranında İncele veya Eksik filtresini seç. Düzeltmem sütunu mevcut çevirinin önüne geçer. Özel adları aynen onaylamak için kaynağı buraya kopyala. Etiketleri ve satır sonlarını koru. Düzeltmeyi temizleyerek eski çeviriye dön. Oyun sözlüğü tam İngilizce satırları veya Türkçe çevirideki tam sözcükleri büyük küçük harfe duyarlı değiştirir. Kaydet ve uygula ile oyun profiline kaydet. Açık oyunu yeniden başlat. Steam bildirimleri kapsam dışıdır.
+## Google bağlantısı
 
-## Dosyalar
+Kaynak/Bridge.gs şablonunu kendi özel Google Apps Script projen için kullan. Proje ayarlarında PUFFY_KEY adlı komut dosyası özelliğine 32 rastgele baytın Base64 karşılığını kaydet. Aynı anahtarı Puffy’de gir. Anahtarı koda, GitHub’a veya raporlara yazma.
 
-- Kaynak dizininde Windows arayüzü, arşiv okuyucu, otomasyon, testler ve Apps Script şablonu yer alır.
-- Motor dizini bu bilgisayarda kullanılan Node.js çalışma ortamını içerir.
-- Veri dizini oyun profillerini, kişisel bağlantı ayarlarını ve çevirileri içerir. İmzalama anahtarı mevcut Windows kullanıcısına bağlıdır.
-- Yedek dizini güncelleme öncesi yerel kopyayı tutar.
+Mevcut bağlantıyı yükseltirken eski projendeki aynı anahtarı önce PUFFY_KEY özelliğine aktar. Ardından şablonu güncelle ve mevcut web uygulaması dağıtımını yeni sürümle yayımla. Yalnızca kaynak kaydetmek çalışan dağıtımı güncellemez. Puffy’ye /exec ile biten dağıtım adresini gir. Her hedef dilde bağlantı testini tekrarla. Herkese erişim verilen web uygulamalarında geçersiz istekler de çalıştırma kotası tüketebilir.
 
 ## Geliştirme
 
-Windows .NET Framework 4.8 ile Kaynak/Derle.cmd dosyasını çalıştır. Motor/node.exe olarak Node.js 24 gerekir. Google hizmeti için Bridge.gs içindeki yer tutucuyu kendi özel projen üzerinde yapılandır. Kaynak şablonuna gerçek anahtar yazma. Veri/google.txt dağıtım adresini, Veri/opus.key ise Windows DPAPI ile korunan eşleşen anahtarı içerir. Git yalnızca kaynakları izler. Gizli bilgileri, oyun içeriklerini ve yerel yedekleri depoya koyma.
+Windows, .NET Framework 4.8 ve ICU destekli Node.js 24 kullanılır. Node çalıştırıcısını Motor/node.exe olarak yerleştir. Proje kökünde PowerShell ile çalıştır.
 
-Basit .rpy diyalogları, desteklenen RPA-2.0 ve RPA-3.0 arşivleri ve yerleşik Türkçe paketler taranır. Sadece derlenmiş .rpyc dosyalarından yeni çeviri oluşturulamaz. Otomatik çeviriler bağlam hataları içerebilir.
+```powershell
+.\Kaynak\Derle.cmd
+.\Motor\node.exe Kaynak\Testler.cjs
+.\Motor\node.exe Kaynak\paket.cjs
+```
+
+Kaynak klasöründeki şablonları kişisel bilgilerle değiştirme. Paketleme aracı derlenmiş uygulamayı, Node çalıştırıcısını ve kaynakları kullanır. Veri, Yedek, .git ve kişisel dosyalar kurucuya alınmamalıdır.
+
+## Sürüm notları
+
+| Sürüm | Değişiklik |
+|---|---|
+| 2.3.0 | Sahne seçmeli yerel test raporları, öneri önizleme, kurucu arşivleme, imzalı bağlantı için şablon ve testler |
+| 2.2.1 | Arayüz yenilemesi, dil kontrolü ve üç dilde menü karşılıkları |
+| 2.2.0 | Oyun dili seçimi ve ayrı çeviri profilleri |
+| 2.1.0 | Sahne bağlamı ve konuşmacı görünümü |
+| 2.0.1 | Zaman geçişleri, giriş istemleri ve ek seçenekler |
+| 2.0.0 | Google ayarları, kurulum ve geri yükleme |
+| 1.4.0 | Yerel yedek, kota yönetimi ve güncelleme kontrolü |

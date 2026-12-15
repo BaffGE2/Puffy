@@ -20,7 +20,12 @@ await run(game,0,reply)
 assert.equal(read('oyun.json').done,37)
 assert(fs.readFileSync('OpusV2/opus_episode_tr.rpy','utf8').includes('TR Hi [name]!'))
 fs.mkdirSync('other');process.chdir('other')
-build(process.argv[2]);assert.equal(read('oyun.json').lang,'turkish')
+const native=process.argv[2]||path.join(dir,'native')
+if(!process.argv[2]){
+ fs.mkdirSync(path.join(native,'tl','turkish'),{recursive:true})
+ fs.writeFileSync(path.join(native,'tl','turkish','sample.rpy'),'translate turkish strings:\n    old "Start"\n    new "Başla"')
+}
+build(native);assert.equal(read('oyun.json').lang,'turkish')
 assert.deepEqual(read('tr.json'),{})
 console.log('PASS generic, isolation, native, pause, quota, resume')
 })()

@@ -38,8 +38,9 @@ async function run(root,limit,request,retries=0){
  if(fs.existsSync('opus.stop')){message='Duraklatıldı. Devam etmek için yeniden başlat.';break}
  const part=queue.slice(done,done+12)
  report('Çeviri devam ediyor',done,total,done?Math.round((Date.now()-start)*(total-done)/done/1000):0)
- const inputs=part.map(x=>prepare(x.text,require('path').basename(process.cwd())==='NoMoreMoney'))
+ const inputs=part.map(x=>prepare(x.text,require('path').basename(process.cwd())==='NoMoreMoney'||process.env.PUFFY_NMM==='1'))
  const res=await request(inputs.map(x=>x.input))
+ if(!res||(res.stop!==undefined&&typeof res.stop!=='boolean'))throw Error('Yanıt geçersiz')
  if(!Array.isArray(res.out)||res.out.length>part.length||(!res.stop&&res.out.length!==part.length))throw Error('Yanıt geçersiz')
  for(const [idx,raw] of res.out.entries()){
  const v=inputs[idx].restore(raw)
@@ -60,7 +61,7 @@ async function run(root,limit,request,retries=0){
  if(res.stop&&done<total){message='Google kotası veya hizmet sınırı. Daha sonra devam et.';break}
  if(done<total)await delay(500)
  }
- }catch(e){message='Bağlantı veya Google erişim hatası. Daha sonra devam et.'}
+ }catch(e){message=e.code==='PUFFY_LANGUAGE'?e.message:'Bağlantı veya Google erişim hatası. Daha sonra devam et.'}
  finally{flush();snapshot()}
  const left=read('Opus-Paket.opus').length
  report((message||'İşlem tamamlandı.')+' Kalan '+left+' • İnceleme '+Object.keys(skipped).length,done,total)
@@ -68,16 +69,18 @@ async function run(root,limit,request,retries=0){
 module.exports={run,good,read,save}
 const endpoint=fs.existsSync(require('path').join(__dirname,'../Veri/google.txt'))?fs.readFileSync(require('path').join(__dirname,'../Veri/google.txt'),'utf8').trim():''
 async function send(rows,key){
+ const target=process.env.PUFFY_TARGET||'tr'
  if(!/^https:\/\/script\.google\.com\/macros\/s\/[a-zA-Z0-9_-]+\/exec$/.test(endpoint))throw Error('Google adresi geçersiz')
  const sign=x=>crypto.createHmac('sha256',key).update(x).digest('base64')
  const nonce=crypto.randomBytes(16).toString('hex')
- const body=JSON.stringify({rows,time:Date.now(),nonce})
+ const body=JSON.stringify({rows,time:Date.now(),nonce,target})
  const res=await fetch(endpoint,{method:'POST',body:JSON.stringify({body,sig:sign(body)}),headers:{'Content-Type':'application/json'},signal:AbortSignal.timeout(100000)})
  if(!res.ok)throw Error('HTTP')
  const reply=await res.json()
  if(typeof reply.body!=='string'||reply.sig!==sign(reply.body))throw Error('İmza doğrulanamadı')
  const obj=JSON.parse(reply.body)
  if(obj.nonce!==nonce)throw Error('Oturum eşleşmedi')
+ if((obj.target||'tr')!==target)throw Object.assign(Error('Google bağlantısı bu dili desteklemiyor. Bridge.gs güncellemesi gerekli.'),{code:'PUFFY_LANGUAGE'})
  return obj.data
 }
 module.exports.send=send

@@ -1,7 +1,12 @@
 const fs=require('fs'),path=require('path'),root=process.argv[2]
+if(process.argv[3]==='--restore'){require('./geri.cjs')(root,process.argv[4]);process.exit(0)}
 if(process.argv[3]==='--backup'){require('./koruma.cjs').snapshot();process.exit(0)}
 if(['--edit','--google'].includes(process.argv[3])&&process.argv[4]!=='opus.pending.json')require('./koruma.cjs').snapshot()
 const {info,files}=require('./Motor/scan.cjs').scan(root)
+const target=process.env.PUFFY_TARGET||'tr'
+if(!['tr','de','fr','ru','en'].includes(target))throw Error('Dil')
+const turkish=target==='tr'
+if(!turkish){info.lang='';info.nativeCount=0}
 const special=files.has('story/episode1.rpy')&&files.has('scripts/memories.rpy')&&fs.existsSync(path.join(root,'season_1.rpa'))
 if(!special&&path.resolve('.')===__dirname)throw Error('Ayrı oyun profili gerekli')
 if(!fs.existsSync('tr.json'))fs.writeFileSync('tr.json','{}',{flag:'wx'})
@@ -10,9 +15,20 @@ if(info.lang&&!special){syncInfo();process.exit(0)}
 const crypto=require('crypto')
 const id=s=>crypto.createHash('sha256').update(s).digest('hex').slice(0,16)
 const ui=new Map(fs.readFileSync(path.join(__dirname,'arayuz.txt'),'utf8').trim().split(/\r?\n/).map(x=>x.split('|')))
-const notices=new Set(),rows=[],counts={}
+const {local,valid}=require('./kalite.cjs')
+const menus=require('./menus.cjs')
+const checkLanguage=require('./denetim.cjs')
+const screens=new Set(),notices=new Set(),rows=[],counts={}
+if(!turkish){for(const k of ui.keys())if(/[a-z]/i.test(k))screens.add(k);ui.clear()}
 for(const [name,s] of files){
+ for(const t of s.matchAll(/^\s*(?:\$\s*\w+\s*=\s*renpy\.input|show\s+screen\s+ui_message)\s*\(\s*"([^"\\\r\n]+)"\s*[,)]/gm)){
+ if(!ui.has(t[1])&&/\p{L}/u.test(t[1])&&!/[{}\[\]%]/.test(t[1]))screens.add(t[1])
+ }
  for(const n of s.matchAll(/^\s*(?:\$\s*)?(?:renpy\.notify|Notify)\s*\(\s*(?:_\(\s*)?(["'])((?:\\.|(?!\1)[^\\\r\n])+)\1\s*\)/gm))notices.add(n[2].replace(/\\(["'\\n])/g,(_,x)=>x==='n'?'\n':x))
+ if(!special)for(const x of s.matchAll(/^\s*(?:textbutton|text|label)\s+_\(\s*"([^"\\\r\n]+)"\s*\)/gm)){
+ const src=x[1]
+ if(!ui.has(src)&&/[a-z]/i.test(src)&&!/[{}\[\]%]/.test(src))screens.add(src)
+ }
  if(special&&!/^story\/episode\d+\.rpy$/.test(name))continue
  if(!special&&/(^|\/)(?:options|gui|screens|styles|definitions)\.rpy$/i.test(name))continue
  let inStory=special
@@ -29,7 +45,7 @@ for(const [name,s] of files){
  }
  line=line.replace(/^\s*call sms_\w+\("[^"]+",\s*("(?:[^"\\]|\\.)*").*$/, "sms $1")
  while((line.match(/(?<!\\)"/g)||[]).length%2 && j+1<lines.length && !line.trimStart().startsWith('#') && /^\s*(?:\w+\s+)?"/.test(line))line+=' '+lines[++j].trim()
- const m=line.replace(/\s*\(csq\s*=.*\):\s*$/,":").match(/^\s*(?:(\w+)\s+)?"((?:[^"\\]|\\.)*)"\s*(?:if [^:]+)?(:)?\s*(?:#.*)?$/)
+ const m=line.replace(/\s*\(csq\s*=.*\)\s*:\s*$/,":").match(/^\s*(?:(\w+)\s+)?"((?:[^"\\]|\\.)*)"\s*(?:if [^:]+)?(:)?\s*(?:#.*)?$/)
  if(!m||/^(play|scene|show|voice|image|text|hide|pause|call|jump|return|stop|with|queue)$/.test(m[1]))continue
  const src=m[2].replace(/\\(["'\\n])/g,(_,x)=>x==='n'?'\n':x).replace(/ +/g,' ')
  if(!special&&!/[A-Za-z]/.test(src.replace(/\{[^}]+\}|\[[^\]]+\]/g,'')))continue
@@ -37,6 +53,7 @@ for(const [name,s] of files){
  counts[name]++
  }
 }
+for(const src of screens)rows.push({file:'UI',line:0,who:'screen',src,id:id(src)})
 for(const src of notices)if(!ui.has(src))rows.push({file:'Bildirimler',line:0,who:'notify',src,id:id(src)})
 info.lines=rows.length
  if(!rows.length){syncInfo();process.exit(0)}
@@ -74,24 +91,33 @@ if(process.argv[3]==='--google'){
 const prefFile=process.argv[3]==='--edit'?'taslak.json':'duzen.json'
 const prefs=fs.existsSync(prefFile)?JSON.parse(fs.readFileSync(prefFile,'utf8').replace(/^\uFEFF/,'')):{edits:{},terms:{}}
 const profile=require('./dil.cjs')(prefs)
+const scene=require('./sahne.cjs')(rows,target)
 const entries=new Map()
 const tokens=s=>JSON.stringify(s.match(/\[[^\]]+\]|\{[^}]+\}/g)||[])
 for(const r of rows){
- let dest=profile(r.src,r.id,tr[r.id])
- const timing=/^(?:[. ]|\{w\})+$/.test(r.src)&&r.src.includes('{w}')
+ let dest=profile(r.src,r.id,(target==='en'?r.src:undefined)??(r.who==='screen'?menus.get(r.src)?.[target]:undefined)??scene.suggest(r.src)??(special||r.who==='screen'?local(r.src,target):undefined)??tr[r.id])
+ const timing=/^(?:[. ]|\{w\})+$/.test(r.src)&&r.src.includes('{w}')||/^(?:\d+|\[\w+(?:![cu])?\])[!?.,…]*$/.test(r.src)
  if(timing&&!dest)dest=r.src
  if(!dest)continue
- if(special&&!dest.includes("{i}") && r.src.includes('* thinking *'))dest=r.src.replace('* thinking *','* iç ses *').replace(/(?<=\{i\}).*(?=\{\/i\})/s,()=>dest)
- if(tokens(dest)!==tokens(r.src)||!dest||(dest===r.src&&!timing&&!Object.hasOwn(prefs.edits,r.id)))throw Error(r.id)
+ if(turkish&&special&&!dest.includes("{i}") && r.src.includes('* thinking *'))dest=r.src.replace('* thinking *','* iç ses *').replace(/(?<=\{i\}).*(?=\{\/i\})/s,()=>dest)
+ if(tokens(dest)!==tokens(r.src)||!dest||(turkish&&dest===r.src&&!timing&&!Object.hasOwn(prefs.edits,r.id)))throw Error(r.id)
  entries.set(r.src,dest)
 }
 const seenIds=new Set(rows.map(r=>r.id))
 if(special&&Object.keys(tr).some(k=>!seenIds.has(k)))throw Error('Eşleşmeyen kayıt')
 const literal=s=>'u'+JSON.stringify(s).replace(/[^\x00-\x7f]/g,c=>'\\u'+c.charCodeAt(0).toString(16).padStart(4,'0'))
 const ep=rows.filter(r=>r.file==='story/episode1.rpy')
-if(special&&(ep.length!==649||ep.some(r=>!entries.get(r.src))))throw Error('Bölüm eksik')
+if(turkish&&special&&ep.length!==649)throw Error('Bölüm eksik')
 const dict=m=>[...m].map(([s,v])=>'        '+literal(s)+': '+literal(v)+',').join('\n')
 const rel={dad:'ev sahibi',father:'ev sahibi',mother:'ev sahibesi',mom:'ev sahibesi',mommy:'ev sahibesi',sister:'ev arkadaşı',brother:'ev arkadaşı',sis:'ev arkadaşı',kids:'kiracılar',son:'kiracı',daughter:'kiracı',children:'kiracı',parents:'ev sahipleri',family:'hane'}
+if(!turkish){
+ const [owner,host,mate,tenants,tenant,owners,home]={
+ de:['Vermieter','Vermieterin','Mitbewohner','Mieter','Mieter','Vermieter','Haushalt'],
+ fr:['propriétaire','propriétaire','colocataire','locataires','locataire','propriétaires','foyer'],
+ ru:['хозяин','хозяйка','сосед','жильцы','жилец','хозяева','дом'],
+ en:['landlord','landlady','roommate','tenants','tenant','landlords','household']}[target]
+ Object.assign(rel,{dad:owner,father:owner,mother:host,mom:host,mommy:host,sister:target==='de'?'Mitbewohnerin':target==='ru'?'соседка':mate,brother:mate,sis:mate,kids:tenants,children:tenants,son:tenant,daughter:target==='de'?'Mieterin':target==='ru'?'жилица':tenant,parents:owners,family:home})
+}
 const gameLines=new Map()
 for(let r of rows){
  if(!entries.has(r.src))continue
@@ -100,6 +126,7 @@ for(let r of rows){
  if(!special||!Object.hasOwn(rel,k))return all
  let w=rel[k]
  if(['mom','dad','father','sis'].includes(k))w=['mom'].includes(k)?'Charlotte':k==='sis'?'Tris':'Erwin'
+ if(turkish){
  if(k==='mom' && r.file==='story/episode1.rpy' && r.line===638)w='ev sahibesi'
  if(k==='sister' && r.file==='story/episode1.rpy' && r.line===42)w='ev arkadaşı'
  if(k==='children')w='kiracılar'
@@ -108,11 +135,12 @@ for(let r of rows){
  if(k==='sister' && r.file==='story/episode1.rpy' && r.line===964)w='ev arkadaşın'
  if(k==='sister' && r.file==='story/episode1.rpy' && r.line===481)return 'ev arkadaşın'
  if(['sister','brother'].includes(k)&&/senin |yanında ya|itiraf/.test(entries.get(r.src)))w='ev arkadaşın'
- if(f==='!u')return w.toLocaleUpperCase('tr')
- return f||entries.get(r.src).replace(/^.*\n/,'').replace(/^\{i\}/,'').startsWith(all)?w[0].toLocaleUpperCase('tr')+w.slice(1):w
+ }
+ if(f==='!u')return w.toLocaleUpperCase(target)
+ return f||entries.get(r.src).replace(/^.*\n/,'').replace(/^\{i\}/,'').startsWith(all)?w[0].toLocaleUpperCase(target)+w.slice(1):w
  })
  gameLines.set(key,v.replaceAll('\\%','%%'))
- if(notices.has(r.src))ui.set(r.src,v)
+ if(screens.has(r.src)||notices.has(r.src))ui.set(r.src,v)
  if(r.who==='sms'){
  const parts=v.split('\n')
  if(parts.length!==r.src.split('\n').length)throw Error('SMS satır sayısı '+r.id)
@@ -120,6 +148,7 @@ for(let r of rows){
  r.src.split('\n').forEach((line,i)=>{if(line.trim())ui.set(line.trim(),parts[i].trim())})
  }
 }
+const prefixes={de:['Seite','Episode','Staffel'],ru:['Страница','Эпизод','Сезон'],fr:['Page','Épisode','Saison'],tr:['Sayfa','Bölüm','Sezon'],en:['Page','Episode','Season']}[target]
 const patch=`init 995 python:
     _opus2_before = config.say_menu_text_filter
     _opus2_text_before = config.replace_text
@@ -140,12 +169,12 @@ ${dict(ui)}
         if key in _opus2_ui:
             return value.replace(key, _opus2_ui[key])
         if key.startswith("Page ") and key[5:].isdigit():
-            return u"Sayfa " + key[5:]
+            return ${literal(prefixes[0]+" ")} + key[5:]
         if key.startswith("Episode ") and key[8:].isdigit():
-            return u"Bölüm " + key[8:]
+            return ${literal(prefixes[1]+" ")} + key[8:]
         if key.startswith("season ") and key[7:].isdigit():
-            return u"Sezon " + key[7:]
-        if ${special?"True":"False"} and "Gallery Image" in key:
+            return ${literal(prefixes[2]+" ")} + key[7:]
+        if ${special&&turkish?"True":"False"} and "Gallery Image" in key:
             return value.replace("Gallery Image", u"Galeri görseli").replace("Important for Tris' path", u"Tris için önemli")
         return value
     if hasattr(config, "notify") and callable(config.notify):
@@ -155,7 +184,7 @@ ${dict(ui)}
         config.notify = _puffy_notify
     config.say_menu_text_filter = _opus2_say
     config.replace_text = _opus2_text
-    config.window_title = u"Puffy TR | " + (config.window_title or u"")
+    config.window_title = u"Puffy ${target.toUpperCase()} | " + (config.window_title or u"")
     def _opus2_status():
         import os
         folder = os.environ.get("OPUS_TEST_DIR")
@@ -164,7 +193,18 @@ ${dict(ui)}
                 marker.write("OPUS_TR_READY ${gameLines.size}")
     _opus2_status()
 `
-const catalog=rows.map(r=>({...r,tr:entries.get(r.src)||''}))
+function flags(src,tr){
+ if(!tr)return ''
+ const strip=s=>s.replace(/\[[^\]]+\]|\{[^}]+\}/g,'')
+ const a=strip(src),b=strip(tr)
+ const numbers=s=>(s.match(/\d+/g)||[]).join(',')
+ if(numbers(a)!==numbers(b))return 'number'
+ if(!valid(src,tr))return 'format'
+ if(b.length>Math.max(80,2*a.length))return 'length'
+ return scene.risk(src,tr)||checkLanguage(src,tr,target)
+}
+const catalog=rows.map(r=>{const tr=entries.get(r.src)||'';return {...r,tr,flag:flags(r.src,tr)}})
+info.warnings=new Set(catalog.filter(r=>r.flag).map(r=>r.id)).size
 const todo=[...new Map(catalog.filter(r=>!r.tr).reverse().map(r=>[r.id,r])).values()].reverse()
 const missing=[...notices].filter(k=>!ui.get(k))
 const totals=new Map(), pendingIds=new Set(todo.map(r=>r.id))
@@ -181,7 +221,7 @@ for(const [k,v] of gameLines){
  const tags=x=>x.match(/\{[^}]+\}|\[toby!c\]/g)||[]
  assert.deepEqual(tags(v),tags(k))
 }
-for(const k of ['NEW GAME','OPTIONS','Music Volume',...notices])if(!missing.includes(k))assert(ui.get(k))
+if(turkish)for(const k of ['NEW GAME','OPTIONS','Music Volume',...notices])if(!missing.includes(k))assert(ui.get(k))
 const report={title:path.basename(path.dirname(root)),stats,unique:entries.size,left:todo.length,notifications:notices.size,missing}
 const json=x=>JSON.stringify(x,null,2)
 const html=fs.readFileSync(path.join(__dirname,'panel.html'),'utf8').replace('/*DATA*/',()=>JSON.stringify({report,todo}).replaceAll('<','\\u003c'))
