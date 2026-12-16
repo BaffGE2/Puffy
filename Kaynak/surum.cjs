@@ -13,11 +13,13 @@ function check(current,release){
 }
 if(require.main===module){
  const gh=path.join(process.env.ProgramW6432||process.env.ProgramFiles,'GitHub CLI','gh.exe')
- if(!fs.existsSync(gh))process.exit(0)
+ if(!fs.existsSync(gh)){console.log('unavailable');process.exit(0)}
  const run=(args,timeout=12000)=>cp.execFileSync(gh,args,{cwd:__dirname,timeout,windowsHide:true,stdio:['ignore','pipe','ignore'],env:{...process.env,GH_PROMPT_DISABLED:'1',GH_NO_UPDATE_NOTIFIER:'1',GH_HOST:'github.com'}})
  const repo='BaffGE2/Puffy'
  try{
- const next=check(process.argv[2],JSON.parse(run(['api','repos/'+repo+'/releases/latest'])))
+ const release=JSON.parse(run(['api','repos/'+repo+'/releases/latest']))
+ const next=check(process.argv[2],release)
+ if(!next)console.log(version(release.tag_name)>=0&&version(release.tag_name)<=version(process.argv[2])?'current':'unavailable')
  if(next){
  const dir=path.resolve(__dirname,'../Guncelleme')
  fs.mkdirSync(dir,{recursive:true})

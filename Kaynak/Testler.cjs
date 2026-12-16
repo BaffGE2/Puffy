@@ -7,7 +7,8 @@ for(const name of tests){
  console.log(name)
  cp.execFileSync(process.execPath,[path.join(__dirname,name)],{cwd:home,stdio:'inherit',windowsHide:true,timeout:90000,env:{...process.env,PUFFY_TARGET:'tr',PUFFY_NMM:'0'}})
 }
-if(process.platform==='win32'&&fs.existsSync(path.join(home,'Puffy.exe'))){
+if(process.platform==='win32'&& !process.argv.includes('--node-only')){
+ require('./surumKontrol.cjs').verify()
  cp.execFileSync(path.join(home,'Puffy.exe'),['--test-report'],{windowsHide:true,timeout:20000})
  console.log('PASS UI and local reports')
 }

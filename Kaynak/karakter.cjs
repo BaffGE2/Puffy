@@ -76,6 +76,14 @@ function risk(r,v,lang,info){
  if(lang!=='ru'&&/\p{Script=Cyrillic}/u.test(clean)&&!/\p{Script=Cyrillic}/u.test(r.src))return 'language'
  const s=r.src.replace(/\{[^}]*\}|\[[^\]]*\]/g,'').trim()
  if(v===r.src&&/[a-z]{2,}\s+[a-z]{2,}/i.test(s))return 'english'
+ if(lang==='de'){
+ const issue=require('./almanca.cjs').germanIssue(r.src,v)
+ if(issue)return issue
+ }
+ if(lang==='ru'){
+ const issue=require('./rusca.cjs').russianIssue(r.src,v)
+ if(issue)return issue
+ }
  if(lang==='tr'){
  if(/\b(?:i owe you|do i owe you)\b/i.test(s)&&/bana|borçlusun|borcundasın/i.test(v))return 'direction'
  if(/\byou owe me\b/i.test(s)&&/sana|borçluyum|borcum/i.test(v))return 'direction'

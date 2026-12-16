@@ -1,6 +1,5 @@
 'use strict'
-const marks=/\[[^\]]+\]|\{[^}]+\}|\n|%|[\[\]{}\\]/g
-const signature=s=>JSON.stringify(s.match(marks)||[])
+const {signature}=require('./paylas.cjs')
 module.exports=({edits,terms})=>{
  const pairs=Object.entries(terms).sort((a,b)=>b[0].length-a[0].length)
  for(const [a,b] of pairs)if(!a.trim()||!b.trim()||signature(a)!=='[]'||signature(b)!=='[]')throw Error('Sözlükte etiket kullanılamaz')

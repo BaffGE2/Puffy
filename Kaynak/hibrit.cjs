@@ -1,7 +1,7 @@
 'use strict'
 const fs=require('fs'),path=require('path')
 const {alternative}=require('./hitap.cjs')
-const {model}=require('./yerel.cjs')
+const {model,scene}=require('./yerel.cjs')
 const {stamp,voice,prior,person,analyze,risk,save:store}=require('./karakter.cjs')
 const {valid,local}=require('./kalite.cjs')
 const langs={tr:'Turkish',de:'German',fr:'French',ru:'Russian'}
@@ -63,7 +63,7 @@ async function run(dir,lang,home,size){
  const w=train(),{rows,edits,rules,reasons}=analyze(dir,lang,s=>predict(s,w))
  const {read}=require('./karakter.cjs'),prev=read(dir,'ai-oneri'),seen=read(dir,'ai-seen')
  const save=(k,v)=>store(dir,k,v)
- const versions=rows.map((r,i)=>require('crypto').createHash('sha256').update(JSON.stringify([4,r.src,r.tr,r.file,r.line,r.who,r.scene,r.branch,r.flag,lang,edits[r.id],memory(rows,i,edits,lang,w,rules),prior(rows,i)[0]?.src])).digest('hex'))
+ const versions=rows.map((r,i)=>require('crypto').createHash('sha256').update(JSON.stringify([lang==='de'?6:5,scene(rows,i),r.src,r.tr,r.file,r.line,r.who,r.scene,r.branch,r.flag,lang,edits[r.id],memory(rows,i,edits,lang,w,rules),prior(rows,i)[0]?.src])).digest('hex'))
  const unique=new Set(),duplicates=new Set()
  for(const r of rows){if(unique.has(r.id))duplicates.add(r.id);unique.add(r.id)}
  for(const id of Object.keys(prev))if(!unique.has(id)||duplicates.has(id))delete prev[id]
@@ -95,7 +95,7 @@ async function run(dir,lang,home,size){
  try{
  if(pending.length)await model(home,size,async ask=>{
  for(const k of pending){
- const r=rows[k],last=prior(rows,k)[0],single={speaker:r.who,before:last?[last.who,last.src.slice(0,160)]:null,translate:r.src,draft:r.tr}
+ const r=rows[k],single={...scene(rows,k),draft:r.tr}
  const info=memory(rows,k,edits,lang,w,rules)
  const v=await ask({single},langs[lang],info)
  if(acceptable(r,v)&&!risk(r,v,lang,info)){prev[r.id]=v;added++}

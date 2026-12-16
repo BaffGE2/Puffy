@@ -1,4 +1,8 @@
 const fs=require('fs'),path=require('path'),root=process.argv[2]
+const mode=process.argv[3]
+const editing=['--edit','--google','--disable','--enable'].includes(mode)
+if(!root||mode&&!editing&&!['--test','--tags','--preview','--backup','--restore'].includes(mode))throw Error('Geçersiz işlem')
+if(mode==='--edit'&&!fs.existsSync('taslak.json'))throw Error('Taslak bulunamadı')
 if(process.argv[3]==='--restore'){require('./geri.cjs')(root,process.argv[4]);process.exit(0)}
 if(process.argv[3]==='--backup'){require('./koruma.cjs').snapshot();process.exit(0)}
 if(['--edit','--google'].includes(process.argv[3])&&process.argv[4]!=='opus.pending.json')require('./koruma.cjs').snapshot()
@@ -6,12 +10,21 @@ const {info,files}=require('./Motor/scan.cjs').scan(root)
 const target=process.env.PUFFY_TARGET||'tr'
 if(!['tr','de','fr','ru','en'].includes(target))throw Error('Dil')
 const turkish=target==='tr'
-if(!turkish){info.lang='';info.nativeCount=0}
+
 const special=files.has('story/episode1.rpy')&&files.has('scripts/memories.rpy')&&fs.existsSync(path.join(root,'season_1.rpa'))
 if(!special&&path.resolve('.')===__dirname)throw Error('Ayrı oyun profili gerekli')
 if(!fs.existsSync('tr.json'))fs.writeFileSync('tr.json','{}',{flag:'wx'})
-function syncInfo(){fs.writeFileSync('oyun.json',JSON.stringify(info))}
-if(info.lang&&!special){syncInfo();process.exit(0)}
+function syncInfo(){
+ const stage='oyun.json.'+require('node:crypto').randomUUID()+'.tmp'
+ try{fs.writeFileSync(stage,JSON.stringify(info),{flag:'wx'});fs.renameSync(stage,'oyun.json')}
+ finally{if(fs.existsSync(stage))fs.unlinkSync(stage)}
+}
+function scanOnly(){
+ if(editing)throw Error('Bu oyun ve dil için düzenlenebilir metin yok')
+ if(!process.argv.includes('--test'))syncInfo()
+ process.exit(0)
+}
+if(info.lang)scanOnly()
 const crypto=require('crypto')
 const id=s=>crypto.createHash('sha256').update(s).digest('hex').slice(0,16)
 const ui=new Map(fs.readFileSync(path.join(__dirname,'arayuz.txt'),'utf8').trim().split(/\r?\n/).map(x=>x.split('|')))
@@ -19,7 +32,13 @@ const {local,valid}=require('./kalite.cjs')
 const menus=require('./menus.cjs')
 const checkLanguage=require('./denetim.cjs')
 const screens=new Set(),notices=new Set(),rows=[],counts={}
-if(!turkish){for(const k of ui.keys())if(/[a-z]/i.test(k))screens.add(k);ui.clear()}
+if(!turkish){
+ // Default interface labels are not evidence of readable dialogue.
+ // Keep known UI labels in the patch without fabricating rows in compiled-only games.
+ if(special)for(const k of ui.keys())if(/[a-z]/i.test(k))screens.add(k)
+ ui.clear()
+ for(const [key,labels] of menus)if(labels[target])ui.set(key,labels[target])
+}
 for(const [name,s] of files){
  for(const t of s.matchAll(/^\s*(?:\$\s*\w+\s*=\s*renpy\.input|show\s+screen\s+ui_message)\s*\(\s*"([^"\\\r\n]+)"\s*[,)]/gm)){
  if(!ui.has(t[1])&&/\p{L}/u.test(t[1])&&!/[{}\[\]%]/.test(t[1]))screens.add(t[1])
@@ -61,7 +80,7 @@ for(const [name,s] of files){
 for(const src of screens)rows.push({file:'UI',line:0,who:'screen',src,id:id(src)})
 for(const src of notices)if(!ui.has(src))rows.push({file:'Bildirimler',line:0,who:'notify',src,id:id(src)})
 info.lines=rows.length
- if(!rows.length){syncInfo();process.exit(0)}
+ if(!rows.length)scanOnly()
  rows.sort((a,b)=>a.file.localeCompare(b.file)||a.line-b.line)
 
 if(process.argv.includes('--preview'))console.log(rows.slice(0,18).map(r=>[r.id,r.src.replace(/\{[^}]*\}/g,'').slice(0,32)]))
@@ -79,6 +98,7 @@ if(process.argv[3]==='--google'){
  const raw=pack.read(process.argv[4])
  const portable=path.extname(process.argv[4]).toLowerCase()==='.puffypack'||raw?.format==='puffy-pack-1'
  const incoming=portable?pack.unpack(raw,rows,target):raw
+ if(!incoming||typeof incoming!=='object'||Array.isArray(incoming))throw Error('Geçersiz çeviri dosyası')
  const before=portable&&fs.existsSync('katalog.json')?new Set(JSON.parse(fs.readFileSync('katalog.json','utf8')).filter(x=>x.tr).map(x=>x.id)):new Set()
  if(process.argv[5]){
  const packet=process.argv[5]
@@ -91,8 +111,7 @@ if(process.argv[3]==='--google'){
  for(const [key,value] of Object.entries(incoming)){
  const src=lookup.get(key)
  if(!src||before.has(key)||Object.hasOwn(tr,key)||typeof value!=='string'||!value.trim()||value===src||value.length>src.length*5+100||/[\r\x00-\x09\uFFFD]/.test(value))continue
- const protectedParts=x=>JSON.stringify(x.match(/\[[^\]]+\]|\{[^}]+\}|\n|%|[\[\]{}\\]/g)||[])
- if(protectedParts(src)!==protectedParts(value))continue
+ if(!pack.transferable(src,value))continue
  additions[key]=tr[key]=value;count++
  }
  if(!count&&!portable)throw Error('Yeni geçerli çeviri yok')
@@ -141,6 +160,7 @@ for(let r of rows){
  if(!special||!Object.hasOwn(rel,k))return all
  let w=rel[k]
  if(['mom','dad','father','sis'].includes(k))w=['mom'].includes(k)?'Charlotte':k==='sis'?'Tris':'Erwin'
+ if(target==='ru')w=({Charlotte:'Шарлотта',Erwin:'Эрвин',Tris:'Трис'})[w]||w
  if(turkish){
  if(k==='mom' && r.file==='story/episode1.rpy' && r.line===638)w='ev sahibesi'
  if(k==='sister' && r.file==='story/episode1.rpy' && r.line===42)w='ev arkadaşı'
@@ -175,6 +195,9 @@ ${dict(ui)}
     }
     def _opus2_say(value):
         if value in _opus2_lines:
+            if value != _opus2_lines[value] and not getattr(_opus2_say, "puffy_matched", False):
+                _opus2_say.puffy_matched = True
+                _opus2_status("matched")
             return _opus2_lines[value]
         return _opus2_before(value) if _opus2_before else value
     def _opus2_text(value):
@@ -200,21 +223,27 @@ ${dict(ui)}
     config.say_menu_text_filter = _opus2_say
     config.replace_text = _opus2_text
     config.window_title = u"Puffy ${target.toUpperCase()} | " + (config.window_title or u"")
-    def _opus2_status():
+    def _opus2_status(state):
         import os
         folder = os.environ.get("OPUS_TEST_DIR")
-        if folder:
-            with open(os.path.join(folder, "durum.txt"), "w") as marker:
-                marker.write("OPUS_TR_READY ${gameLines.size}")
-    _opus2_status()
+        session = os.environ.get("PUFFY_SESSION")
+        if folder and session and len(session) == 32 and session.isalnum():
+            try:
+                with open(os.path.join(folder, "durum.txt"), "w") as marker:
+                    marker.write("PUFFY2 " + session + " ${target} " + state)
+            except (IOError, OSError, UnicodeError):
+                pass
+    _opus2_status("loaded")
 `
+const {numericFlag}=require('./sayi.cjs')
 function flags(src,tr){
  if(!tr)return ''
  const strip=s=>s.replace(/\[[^\]]+\]|\{[^}]+\}/g,'')
  const a=strip(src),b=strip(tr)
- const numbers=s=>(s.match(/\d+/g)||[]).join(',')
- if(numbers(a)!==numbers(b))return 'number'
- if(!valid(src,tr))return 'format'
+ const problem=numericFlag(src,tr,target)
+ if(problem)return problem
+ if(target==='de'&&require('./almanca.cjs').germanIssue(src,tr))return 'german'
+ if(target==='ru'&&require('./rusca.cjs').russianIssue(src,tr))return 'russian'
  if(b.length>Math.max(80,2*a.length))return 'length'
  return scene.risk(src,tr)||checkLanguage(src,tr,target)
 }
@@ -241,14 +270,14 @@ const report={title:path.basename(path.dirname(root)),stats,unique:entries.size,
 const json=x=>JSON.stringify(x,null,2)
 const html=fs.readFileSync(path.join(__dirname,'panel.html'),'utf8').replace('/*DATA*/',()=>JSON.stringify({report,todo}).replaceAll('<','\\u003c'))
 if(!process.argv.includes('--test')){
- info.review=fs.existsSync('inceleme.json')?Object.keys(JSON.parse(fs.readFileSync('inceleme.json','utf8'))).filter(k=>pendingIds.has(k)).length:0;info.done=entries.size;info.total=entries.size+todo.length;syncInfo()
+ info.review=fs.existsSync('inceleme.json')?Object.keys(JSON.parse(fs.readFileSync('inceleme.json','utf8'))).filter(k=>pendingIds.has(k)).length:0;info.done=entries.size;info.total=entries.size+todo.length
  function save(file,data){
  if(fs.existsSync(file)&&fs.readFileSync(file,'utf8')===data)return
- const stage=file+'.'+process.pid+'.tmp'
- fs.writeFileSync(stage,data,{flag:'wx'})
- fs.renameSync(stage,file)
+ const stage=file+'.'+crypto.randomUUID()+'.tmp'
+ try{fs.writeFileSync(stage,data,{flag:'wx'});fs.renameSync(stage,file)}
+ finally{if(fs.existsSync(stage))fs.unlinkSync(stage)}
  }
- fs.mkdirSync('OpusV2',{recursive:true})
+ info.disabled=require('./yama.cjs').apply(patch,process.argv[3],save)
  save('katalog.json',json(catalog))
  save('rapor.json',json(report))
  save('CeviriPaneli.html',html)
@@ -260,10 +289,11 @@ if(!process.argv.includes('--test')){
  const orig=fs.readFileSync('tr.json','utf8')
  if(json(tr)!==orig){save('tr.onceki.json',orig);save('tr.json',json(tr))}
  }
- save('OpusV2/opus_episode_tr.rpy',patch)
+
  if(prefFile==='taslak.json'){
  if(fs.existsSync('duzen.json'))save('duzen.onceki.json',fs.readFileSync('duzen.json','utf8'))
  save('duzen.json',json(prefs))
  }
+ syncInfo()
 }
 console.log('Hazir:',entries.size,'Bekleyen:',todo.length,'Bildirim:',notices.size-missing.length,'/',notices.size)

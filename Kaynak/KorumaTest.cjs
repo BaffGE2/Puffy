@@ -7,7 +7,7 @@ process.chdir(fs.mkdtempSync(path.join(require('os').tmpdir(),'Puffy14-')))
  snapshot()
  const files=fs.readdirSync('Yedekler')
  assert.equal(files.length,10)
- assert.deepEqual(JSON.parse(fs.readFileSync(path.join('Yedekler',files.sort().at(-1)))),{'tr.json':{i:13}})
+ assert.deepEqual(JSON.parse(fs.readFileSync(path.join('Yedekler',files.sort().at(-1)))),{'tr.json':{i:13},'karakterler.json':null})
  let time=0,events=[]
  assert(await cooldown(30,n=>events.push(n),async ms=>{time+=ms},()=>time))
  assert.equal(events.length,30);assert.equal(time,1800000)

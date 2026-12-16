@@ -17,11 +17,11 @@ async function queue(root,targets,request,limit=0){
  const dir=lang==='tr'?base:path.join(base,'Diller',lang)
  fs.mkdirSync(dir,{recursive:true});process.chdir(dir);process.env.PUFFY_TARGET=lang
  state='running';report({message:'Oyun taranıyor'})
- const result=await run(root,limit,rows=>request(rows,lang),0,{stop,report})
+ const result=await run(root,limit,rows=>request(rows,lang),0,{stop,report,batch:true})
  const m=read('oyun.json')
- results.push({lang,done:m.done,total:m.total,review:m.review,translated:result.translated})
+ results.push(result.native?{lang,native:true,done:0,total:0,review:0,translated:0}:{lang,done:m.done,total:m.total,review:m.review,translated:result.translated})
  if(result.message||fs.existsSync(stop)){
- state=fs.existsSync(stop)||result.message.startsWith('Duraklat')?'paused':result.message.startsWith('Google kotası')?'quota':'error'
+ state=result.message?result.state:'paused'
  report({message:result.message||'Duraklatıldı.'});return results
  }
  state='finished'

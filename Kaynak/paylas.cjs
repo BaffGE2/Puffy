@@ -47,7 +47,7 @@ function write(file,rows,target){
  }finally{if(fs.existsSync(temp))fs.unlinkSync(temp)}
  return Object.keys(pack.translations).length
 }
-module.exports={create,unpack,read,write}
+module.exports={create,unpack,read,write,signature,transferable}
 if(require.main===module){
  const rows=JSON.parse(fs.readFileSync('katalog.json','utf8'))
  console.log(write(process.argv[2],rows,process.env.PUFFY_TARGET||'tr'))

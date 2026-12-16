@@ -242,9 +242,9 @@ module.exports=new Map([
  [
   "Rollback Side",
   {
-   "de": "Rücklaufseite",
+   "de": "Bildschirmrand zum Zurückblättern",
    "fr": "Côté du retour arrière",
-   "ru": "Сторона отката"
+   "ru": "Край экрана для отката"
   }
  ],
  [
@@ -356,7 +356,7 @@ module.exports=new Map([
   {
    "de": "Textgeschwindigkeit",
    "fr": "Vitesse du texte",
-   "ru": "Скорость текста"
+   "ru": "Скорость вывода текста"
   }
  ],
  [
@@ -428,7 +428,7 @@ module.exports=new Map([
   {
    "de": "Bei Speicherproblemen bitte die animierten Übergänge deaktivieren!",
    "fr": "En cas de fuite de mémoire, désactive les transitions animées !",
-   "ru": "При утечке памяти отключи анимированные переходы!"
+   "ru": "Если игра расходует слишком много памяти, отключите анимированные переходы."
   }
  ],
  [
@@ -460,7 +460,7 @@ module.exports=new Map([
   {
    "de": "Blättert weiter und aktiviert Bedienelemente.",
    "fr": "Fait avancer le dialogue et active les éléments de l’interface.",
-   "ru": "Продвигает диалог и активирует элементы интерфейса."
+   "ru": "Показывает следующую реплику или активирует выбранный элемент интерфейса."
   }
  ],
  [
@@ -476,7 +476,7 @@ module.exports=new Map([
   {
    "de": "Blättert weiter, ohne eine Auswahl zu treffen.",
    "fr": "Fait avancer le dialogue sans valider de choix.",
-   "ru": "Продвигает диалог без выбора ответа."
+   "ru": "Показывает следующую реплику, не выбирая вариант ответа."
   }
  ],
  [
@@ -490,7 +490,7 @@ module.exports=new Map([
  [
   "Navigate the interface.",
   {
-   "de": "Navigieren durch die Oberfläche.",
+   "de": "Mit den Pfeiltasten navigierst du durch die Menüs.",
    "fr": "Permettent de naviguer dans l’interface.",
    "ru": "Перемещение по интерфейсу."
   }
@@ -508,7 +508,7 @@ module.exports=new Map([
   {
    "de": "Überspringt Text, solange die Taste gedrückt ist.",
    "fr": "Passe les dialogues tant que la touche reste enfoncée.",
-   "ru": "Пропускает диалоги при удержании."
+   "ru": "Пропускает реплики, пока клавиша нажата."
   }
  ],
  [
@@ -524,7 +524,7 @@ module.exports=new Map([
   {
    "de": "Springt zum vorigen Dialog zurück.",
    "fr": "Revient au dialogue précédent.",
-   "ru": "Возвращает к предыдущему диалогу."
+   "ru": "Возвращает к предыдущей реплике."
   }
  ],
  [
@@ -532,7 +532,7 @@ module.exports=new Map([
   {
    "de": "Springt zum nächsten Dialog vor.",
    "fr": "Passe au dialogue suivant.",
-   "ru": "Переходит к следующему диалогу."
+   "ru": "Переходит к следующей реплике."
   }
  ],
  [
@@ -602,9 +602,9 @@ module.exports=new Map([
  [
   "Click Rollback Side",
   {
-   "de": "Klick auf die Rücklaufseite",
+   "de": "Klick auf den gewählten Bildschirmrand",
    "fr": "Clic du côté du retour arrière",
-   "ru": "Щелчок со стороны отката"
+   "ru": "Щелчок у выбранного края экрана"
   }
  ],
  [
@@ -674,9 +674,9 @@ module.exports=new Map([
  [
   "Are you sure you want to quit?",
   {
-   "de": "Möchtest du wirklich aufhören?",
+   "de": "Möchtest du das Spiel wirklich beenden?",
    "fr": "Veux-tu vraiment quitter le jeu ?",
-   "ru": "Точно выйти из игры?"
+   "ru": "Выйти из игры?"
   }
  ],
  [
@@ -732,7 +732,7 @@ module.exports=new Map([
   {
    "de": "Bist du mindestens 18 Jahre alt?",
    "fr": "As-tu au moins 18 ans ?",
-   "ru": "Тебе уже есть 18 лет?"
+   "ru": "Вам уже исполнилось 18 лет?"
   }
  ],
  [
@@ -788,7 +788,7 @@ module.exports=new Map([
   {
    "de": "Die Beziehung zu Emma ist vorbei!",
    "fr": "C’est fini avec Emma !",
-   "ru": "Отношения с Эммой закончены!"
+   "ru": "Вы расстались с Эммой!"
   }
  ],
  [

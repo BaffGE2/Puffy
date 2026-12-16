@@ -39,6 +39,11 @@ partial class Opus {
  case "address":return F("Hitap değişimi","Address shift","Anredewechsel","Changement de registre","Смена обращения");
  case "missing":return T("Eksik");
  case "english":return F("İngilizce kalmış olabilir","Possible English","Evtl. Englisch","Anglais possible","Возможно, английский");
+ case "deOrder":return F("Sözcük sırası","Word order","Wortstellung","Ordre des mots","Порядок слов");
+ case "dePerson":case "ruAddress":return F("Kişi uyumu","Person mismatch","Personenbezug","Accord du verbe","Согласование лица");
+ case "deCount":return F("Tekil ve çoğul uyumu","Singular and plural","Singular und Plural","Singulier et pluriel","Единственное и множественное число");
+ case "ruCount":return F("Sayı ve isim uyumu","Numeral agreement","Zahl und Substantiv","Accord du nombre","Числительное и существительное");
+ case "deRepeat":case "ruRepeat":return F("Sözcük tekrarı","Repeated word","Wiederholung","Répétition","Повтор слова");
  case "direction":return F("Borçlu taraf","Debtor","Schuldner","Débiteur","Должник");
  case "affection":return F("Eklenen hitap","Added endearment","Zusätzlicher Kosename","Surnom ajouté","Добавлено обращение");
  case "meaning":return F("Anlam","Meaning","Bedeutung","Sens","Смысл");
@@ -57,7 +62,7 @@ partial class Opus {
  try{await Task.Run(()=>{
  rows=js.Deserialize<Row[]>(File.ReadAllText(P("katalog.json")));
  rules=File.Exists(P("karakterler.json"))?js.Deserialize<VoiceRule[]>(File.ReadAllText(P("karakterler.json"))):new VoiceRule[0];
- });}catch(Exception ex){MessageBox.Show(this,ex.Message);return;}finally{busy=false;enabled();}
+ });}catch(Exception ex){alert(this,ex.Message);return;}finally{busy=false;enabled();}
  var names=rows.Select(x=>x.who).Where(x=>!String.IsNullOrWhiteSpace(x)&&!new[]{"narrator","screen","sms","menu","notification","notify","input","unknown","system","none","centered"}.Contains(x.ToLowerInvariant())).Distinct().OrderBy(x=>x).ToArray();
  if(names.Length==0){MessageBox.Show(this,T("Eksik"));return;}
  using(var win=new Form{Text="Puffy   /   "+voiceTitle()+"   ·   "+target.ToUpperInvariant(),ClientSize=new Size(980,478),MinimumSize=new Size(880,410),StartPosition=FormStartPosition.CenterParent,Font=Font,BackColor=ink}){
@@ -66,7 +71,7 @@ partial class Opus {
  "Choose a speaker. Blank listener means everyone. Optional file and line range, 0 means unlimited. Specific rules win. Select the row header and press Delete to remove.",
  "Sprecher wählen. Leerer Empfänger gilt für alle. Datei und Zeilen optional, 0 ohne Grenze. Spezifische Regeln haben Vorrang. Zeile markieren und Entf drücken.",
  "Choisis le personnage. Interlocuteur vide pour tous. Fichier et lignes facultatifs, 0 sans limite. Les règles précises priment. Sélectionne une ligne puis Suppr pour retirer.",
- "Выбери говорящего. Пустой адресат означает всех. Файл и строки необязательны, 0 без границы. Приоритет у точных правил. Выдели строку и нажми Delete для удаления.")};
+ "Выберите персонажа. Оставьте поле адресата пустым для всех собеседников. Файл и строки необязательны. 0 снимает ограничение. Для удаления нажмите Delete.")};
  var g=new SmoothGrid{Dock=DockStyle.Fill,AutoSizeColumnsMode=DataGridViewAutoSizeColumnsMode.Fill,BackgroundColor=slate,RowHeadersWidth=30,AllowUserToOrderColumns=false};
  g.RowTemplate.Height=38;
  var all=new[]{""}.Concat(names).ToArray();
@@ -92,16 +97,20 @@ partial class Opus {
  Func<int,string> v=i=>Convert.ToString(row.Cells[i].Value).Trim();
  string file=v(4);int start,end;
  if(!Int32.TryParse(v(5)==""?"0":v(5),out start)||!Int32.TryParse(v(6)==""?"0":v(6),out end)||start<0||end<0||end>0&&start>end||file==""&&(start>0||end>0)||!names.Contains(v(0))||v(0)==v(1)||list.Any(x=>x.speaker==v(0)&&x.listener==v(1)&&x.file==file&&x.from==start))
- throw new InvalidDataException(F("Satırı kontrol et","Check row","Zeile prüfen","Vérifier la ligne","Проверь строку")+" "+(row.Index+1));
+ throw new InvalidDataException(F("Satırı kontrol et","Check row","Zeile prüfen","Vérifier la ligne","Проверьте строку")+" "+(row.Index+1));
  list.Add(new VoiceRule{speaker=v(0),listener=v(1),tone=v(2)==toneName("formal")?"formal":v(2)==toneName("informal")?"informal":"auto",style=v(3),file=file,from=start,to=end});
  }
  var path=P("karakterler.json");var temp=path+"."+Guid.NewGuid().ToString("N")+".tmp";
+ var backup=new System.Diagnostics.ProcessStartInfo(H("Motor/node.exe"),"\""+H("Kaynak/game.cjs")+"\" . --backup"){WorkingDirectory=folder,UseShellExecute=false,CreateNoWindow=true};
+ using(var proc=System.Diagnostics.Process.Start(backup)){
+ proc.WaitForExit();if(proc.ExitCode!=0)throw new IOException(T("Yedek doğrulanamadı."));
+ }
  File.WriteAllText(temp,js.Serialize(list));
  if(File.Exists(path))File.Replace(temp,path,null);else File.Move(temp,path);
  win.DialogResult=DialogResult.OK;
- }catch(Exception ex){MessageBox.Show(win,ex.Message);}
+ }catch(Exception ex){alert(win,ex.Message);}
  };
- if(win.ShowDialog(this)==DialogResult.OK)assist(true,true);
+ if(win.ShowDialog(this)==DialogResult.OK){ok(F("Karakter tercihleri kaydedildi.","Character preferences saved.","Figuren gespeichert.","Profils enregistrés.","Профили сохранены."));assist(true,true);}
  }
  }
 }

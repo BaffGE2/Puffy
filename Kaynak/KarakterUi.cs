@@ -13,6 +13,7 @@ partial class Opus {
  int code=1,stage=0,ticks=0;
  try{
  using(var app=new Opus()){
+ app.loading=true;app.targetBox.SelectedIndex=0;app.loading=false;
  app.folder=dir;app.meta=new Meta{lines=3,total=3,done=3};
  var rows=new[]{new Row{file="test.rpy",who="Maya",line=1,id="1234567890123456",src="Hi!",tr="Selam!"},
  new Row{file="test.rpy",who="Ali",line=2,id="2234567890123456",src="Hello!",tr="Merhaba!"},
