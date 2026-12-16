@@ -1,4 +1,4 @@
-# Puffy 2.6.1
+# Puffy 2.8 Latest Stable Version.
 
 [Türkçe](README.md) · [English](README.en.md) · [Arşiv / Archive](https://github.com/BaffGE2/Puffy/tree/arsiv)
 
