@@ -19,3 +19,15 @@ Kararlı sürüm [2.6.1](https://github.com/BaffGE2/Puffy/tree/main). Bu dal ge�
 - [Puffy 2.6.1](./v2.6.1)
 
 1.0–1.3.1 kaynakları Git geçmişinden alındı. 1.4.0 ve sonraki sürümlerin kaynakları yerel kurucularla karşılaştırıldı. Satır sonları Git biçimine dönüştürüldü. Oyun verileri, kişisel profiller, bağlantı anahtarları, Node.js ve kurucu dosyaları arşive dahil değildir. SHA256SUMS.txt özgün kurucuların dosya özetlerini içerir.
+
+## Test sürümleri / Test builds
+
+- [Puffy 2.7.0](./v2.7.0)
+- [Puffy 2.7.1](./v2.7.1)
+- [Puffy 2.7.2](./v2.7.2)
+- [Puffy 2.8.0](./v2.8.0)
+- [Puffy 2.8.1](./v2.8.1)
+
+Türkçe • Bu klasörler kuruculardan alınan kaynakların anlık kopyalarıdır. Çalıştırıcılar ve kişisel veriler arşive eklenmez. Özgün kurucuların özetleri [SHA256SUMS.txt](./SHA256SUMS.txt) içinde.
+
+English • This branch preserves source snapshots. Versions through 1.3.1 come from Git history. Later versions were checked against local installers. The test builds above were read directly from their embedded archives. The [checksums](./SHA256SUMS.txt) refer to the original installers. Executables, commercial games, profiles, and credentials are excluded.
