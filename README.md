@@ -1,5 +1,11 @@
 # Puffy 2.6.1
 
+[Türkçe](README.md) · [English](README.en.md) · [Arşiv / Archive](https://github.com/BaffGE2/Puffy/tree/arsiv)
+
+**2.8.2 RC3** · [Türkçe test kılavuzu](https://github.com/BaffGE2/Puffy/blob/surum/2.8.2-rc3/README.md) · [English testing guide](https://github.com/BaffGE2/Puffy/blob/surum/2.8.2-rc3/README.en.md) · [SHA-256](https://github.com/BaffGE2/Puffy/blob/surum/2.8.2-rc3/Puffy-Test-Rehberi.txt)
+
+Günlük sürümün kaynakları bu dalda tutulur. Yeni adayı ayrı bir Puffy-Test klasöründe dene.
+
 Windows için Ren’Py oyun çeviri ve düzeltme aracı. Bu depo kaynak kodunu içerir. Oyunlar, kullanıcı profilleri, bağlantı anahtarları, Node.js ve kurulum dosyaları depoya dahil değildir.
 
 ## Hızlı başlangıç
